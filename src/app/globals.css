@@ -76,6 +76,28 @@
   --qd-alerta: #fbbf24;
   --qd-erro: #f87171;
 
+  /* ---------------------------------------------------------------------
+   * Movimento: as curvas moram aqui, não espalhadas em cubic-bezier soltos.
+   *
+   * As nativas do CSS são fracas — `ease-out` do navegador desacelera cedo
+   * demais e o movimento morre antes de chegar. Estas três são as do
+   * emilkowalski/skills, que é a referência de motion deste projeto.
+   *
+   * `ease-in` não entra aqui de propósito: ele começa devagar justamente
+   * quando a pessoa está olhando, e em interface isso lê como travada.
+   * ------------------------------------------------------------------- */
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-entra-sai: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Durações por tipo de elemento. A regra é: quanto mais vezes por dia a
+     pessoa vê aquilo, mais curto. Acima de 300ms só modal, gaveta e toast. */
+  --dur-toque: 160ms;
+  --dur-dica: 125ms;
+  --dur-menu: 200ms;
+  --dur-modal: 250ms;
+  --dur-gaveta: 500ms;
+
   /* Claro: existe para o futuro, mas o padrão do site é o tema escuro (ver .dark) */
   --background: #f5f5fa;
   --foreground: #0b0b14;
@@ -304,11 +326,16 @@ select:focus-visible,
     radial-gradient(50% 50% at 85% 10%, color-mix(in oklch, var(--qd-secundaria) 20%, transparent), transparent 70%);
 }
 
-/** Título de display: fonte própria, escala fluida e aperto de entrelinha. */
+/**
+ * Título de display: fonte própria e entrelinha apertada.
+ *
+ * O tracking NÃO mora aqui. Letter-spacing fixo pra todo tamanho é erro de
+ * tipografia: o que fecha bem num título de 96px abre buraco num de 20px.
+ * Cada degrau da escala abaixo define o seu — quanto maior, mais apertado.
+ */
 @utility titulo-display {
   font-family: var(--font-display), var(--font-heading), sans-serif;
   font-weight: 800;
-  letter-spacing: -0.02em;
   line-height: 1.05;
 }
 
@@ -325,21 +352,29 @@ select:focus-visible,
 /** Herói da home: o maior texto do site. */
 @utility titulo-hero {
   font-size: clamp(2.5rem, 1rem + 7.5vw, 6rem);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
 
 /** Título de página (listas e detalhes). */
 @utility titulo-pagina {
   font-size: clamp(2.25rem, 1.25rem + 4.5vw, 4.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
 }
 
 /** Título de seção dentro de uma página. */
 @utility titulo-secao {
   font-size: clamp(1.875rem, 1.25rem + 2.6vw, 3rem);
+  letter-spacing: -0.025em;
+  line-height: 1.06;
 }
 
 /** Título de bloco menor (card em destaque, caixa de apoio). */
 @utility titulo-bloco {
   font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 /** Rótulo em caixa-alta: metadado, "o que é isto", eyebrow de seção. */
@@ -454,6 +489,46 @@ select:focus-visible,
 }
 
 
+
+/* =====================================================================
+ * Entrada do herói.
+ *
+ * Não é "tudo aparece junto" nem "cada filho com o mesmo atraso" — atraso
+ * igual pra todo mundo lê como metrônomo. Cada elemento tem papel:
+ *
+ *   lead       o título, que anda mais (14px) e começa primeiro
+ *   apoio      subtítulo, botões e números, que andam menos e seguem
+ *   ornamento  o "role pra ver", que só aparece, sem deslocamento
+ *
+ * Os intervalos diminuem (90, 70, 60) de propósito: passo constante parece
+ * fila, passo que fecha parece onda. É herói de marketing, visto uma vez por
+ * visita, então cabe mais tempo do que caberia numa tela de uso diário.
+ *
+ * Nada aqui segura clique: o elemento já está no lugar e clicável desde o
+ * primeiro quadro, o que muda é a opacidade.
+ * ===================================================================== */
+@keyframes heroi-entra {
+  from {
+    opacity: 0;
+    transform: translateY(var(--heroi-dist, 10px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroi-entra {
+    animation: heroi-entra var(--heroi-dur, 560ms) var(--ease-saida) both;
+    animation-delay: var(--heroi-atraso, 0ms);
+  }
+}
+
+/*
+ * Movimento reduzido colapsa a coreografia em vez de só encurtar: sem
+ * atraso, sem deslocamento, o grupo inteiro aparece de uma vez.
+ */
 
 /* =====================================================================
  * Teatro do dado: rolar é a assinatura do site e acontecia sem graça.

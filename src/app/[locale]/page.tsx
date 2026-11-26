@@ -224,58 +224,108 @@ export default async function HomePage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(jsonLd) }} />
 
-      {/* Herói: ocupa 78vh pra abrir a página com presença, e o primeiro card
-          da seção seguinte fica espiando na borda — é o que convida a rolar. */}
-      <section className="textura-grao relative isolate flex min-h-[78vh] items-center overflow-hidden">
-        {/* A foto aparece de verdade (era 25% sobre preto, sumia) e sobe
-            devagar com a rolagem. O degradê só protege a leitura do texto. */}
+      {/*
+        Herói editorial, ancorado embaixo.
+        Era uma pilha centralizada — eyebrow, título, parágrafo, dois botões,
+        números — que é o layout mais comum da internet. Agora o conteúdo
+        mora numa coluna à esquerda e a foto fica com o resto da tela de
+        verdade, em vez de morrer atrás de um degradê radial.
+      */}
+      <section className="textura-grao relative isolate flex min-h-[86svh] items-end overflow-hidden">
+        {/*
+          A foto passou de 60% pra inteira. Quem segura o contraste agora é um
+          degradê DIRECIONAL: pesado à esquerda, onde mora o texto, e aberto à
+          direita, onde a cena aparece. O radial de antes escurecia tudo por
+          igual e apagava a foto junto com o problema.
+        */}
         <Image
           src={grupoJogandoRpg}
           alt=""
           fill
           priority
           placeholder="blur"
-          className="parallax-heroi -z-20 object-cover opacity-60"
+          className="parallax-heroi -z-20 object-cover"
           sizes="100vw"
         />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(75%_60%_at_50%_35%,transparent,var(--qd-fundo)_78%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--qd-fundo)_14%,color-mix(in_oklch,var(--qd-fundo)_78%,transparent)_48%,color-mix(in_oklch,var(--qd-fundo)_30%,transparent)_86%)]"
         />
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-background to-transparent"
+          className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-background via-background/70 to-transparent"
+        />
+        {/*
+          O gradiente da marca vira LUZ atrás do título, não tinta dentro
+          dele. Texto em gradiente é a assinatura mais datada que existe hoje,
+          e some em cima de foto; como fonte de luz, a mesma paleta dá
+          presença sem enfraquecer a leitura.
+        */}
+        <div
+          aria-hidden
+          className="absolute -left-40 top-1/4 -z-10 size-[42rem] rounded-full opacity-45 blur-[110px] bg-[radial-gradient(circle,color-mix(in_oklch,var(--qd-primaria)_60%,transparent),transparent_65%)]"
         />
 
-        <Container className="py-16 text-center sm:py-20">
-          <p className="rotulo-caps text-foreground/70">{t("hero.eyebrow")}</p>
+        <Container className="pb-16 pt-32 sm:pb-20 sm:pt-36">
+          <div className="max-w-3xl">
+            {/*
+              O eyebrow entrou PRA DENTRO do h1. Antes o h1 era só "Quinto
+              Dado" — o maior texto do site não dizia o que o site é, e quem
+              dizia era um parágrafo menor. Agora o h1 lê "RPG de mesa online
+              e presencial / Quinto Dado": a palavra-chave está no título e a
+              marca continua sendo o que o olho pega primeiro.
+            */}
+            <h1 className="heroi-entra" style={{ "--heroi-dist": "14px", "--heroi-dur": "620ms" } as React.CSSProperties}>
+              <span className="rotulo-caps block text-foreground/75">{t("hero.eyebrow")}</span>
+              <span className="titulo-display titulo-hero mt-4 block drop-shadow-[0_6px_40px_rgba(11,11,20,0.85)]">
+                {t("hero.titulo")}
+              </span>
+            </h1>
 
-          <h1 className="titulo-display titulo-hero mt-4">
-            <span className="text-marca drop-shadow-[0_4px_24px_rgba(79,125,243,0.35)]">{t("hero.titulo")}</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-foreground/80 sm:text-xl">{t("hero.subtitulo")}</p>
-
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href={SITE_LINKS.whatsappComunidade}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "marca", size: "lg", className: "w-full sm:w-auto" })}
+            <p
+              className="heroi-entra mt-6 max-w-xl text-lg text-foreground/80 sm:text-xl"
+              style={{ "--heroi-atraso": "90ms", "--heroi-dist": "10px" } as React.CSSProperties}
             >
-              <MessageCircle className="size-4" aria-hidden />
-              {t("hero.ctaComunidade")}
-            </a>
-            <Link
-              href="/mesas"
-              className={buttonVariants({ variant: "outline", size: "lg", className: "w-full rounded-full bg-background/60 sm:w-auto" })}
-            >
-              {t("hero.ctaMesas")}
-            </Link>
-          </div>
+              {t("hero.subtitulo")}
+            </p>
 
-          {/* Os três números num bloco só: antes eram dois selos que empilhavam
-              tortos no celular e não diziam o tamanho do acervo. */}
-          <ul className="mx-auto mt-10 grid max-w-lg grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl border border-border/60 bg-background/50 backdrop-blur-md">
+            <div
+              className="heroi-entra mt-8 flex flex-col gap-3 sm:flex-row"
+              style={{ "--heroi-atraso": "160ms", "--heroi-dist": "8px" } as React.CSSProperties}
+            >
+              <a
+                href={SITE_LINKS.whatsappComunidade}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "marca", size: "lg", className: "w-full sm:w-auto" })}
+              >
+                <MessageCircle className="size-4" aria-hidden />
+                {t("hero.ctaComunidade")}
+              </a>
+              {/* A segunda ação deixa de ser um bloco da mesma largura: duas
+                  barras empilhadas no celular pesam igual e nenhuma lidera.
+                  Aqui ela é um link com seta — lê como caminho, não como
+                  botão concorrente. */}
+              <Link
+                href="/mesas"
+                className="group inline-flex items-center justify-center gap-2 px-1 py-3 text-base font-medium text-foreground/80 transition-colors duration-[--dur-toque] ease-[--ease-saida] hover:text-foreground sm:px-3"
+              >
+                {t("hero.ctaMesas")}
+                <ArrowRight
+                  className="size-4 transition-transform duration-[--dur-toque] ease-[--ease-saida] group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </Link>
+            </div>
+
+            {/* Os números acompanham a coluna em vez de ficarem centralizados
+                sozinhos. `items-stretch` + altura cheia nas células resolve o
+                desalinho do celular, onde "suplementos gratuitos" quebra em
+                duas linhas e as outras duas ficavam curtas. */}
+            <ul
+              className="heroi-entra mt-12 grid max-w-lg grid-cols-3 items-stretch divide-x divide-border/40 overflow-hidden rounded-2xl border border-border/50 bg-background/40 backdrop-blur-md"
+              style={{ "--heroi-atraso": "220ms", "--heroi-dist": "8px" } as React.CSSProperties}
+            >
             {[
               { href: "/mesas", Icone: Dices, n: contagem.mesas, rotulo: t("hero.statMesas", { n: contagem.mesas }) },
               {
@@ -308,12 +358,19 @@ export default async function HomePage({
                 </Link>
               </li>
             ))}
-          </ul>
+            </ul>
+          </div>
         </Container>
 
-        <p className="rotulo-caps absolute inset-x-0 bottom-5 flex flex-col items-center gap-1 text-foreground/45">
+        {/* Ornamento, pelo papel que tem: só aparece, sem deslocamento, e por
+            último. A seta deixou de pular — repetição eterna no canto da tela
+            é ruído, e o degradê do fim do herói já diz que tem mais embaixo. */}
+        <p
+          className="heroi-entra rotulo-caps absolute inset-x-0 bottom-6 flex flex-col items-center gap-1.5 text-foreground/40"
+          style={{ "--heroi-atraso": "320ms", "--heroi-dist": "0px", "--heroi-dur": "500ms" } as React.CSSProperties}
+        >
           {t("hero.rolar")}
-          <ChevronDown className="size-4 motion-safe:animate-bounce" aria-hidden />
+          <ChevronDown className="size-4" aria-hidden />
         </p>
       </section>
 
