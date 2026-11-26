@@ -1,20 +1,39 @@
 import type { ElementType, ReactNode } from "react";
 
+/**
+ * A largura do site, num lugar só.
+ *
+ * Era `max-w-5xl px-4 sm:px-6 lg:px-[10vw]`, e a conta não fechava: numa tela
+ * de 1920px o teto de 1024px já centralizava a caixa, e os 10vw de cada lado
+ * comiam mais 384px DE DENTRO dela. Sobravam 640px úteis — 33% da tela — com
+ * o conteúdo começando a 633px da borda esquerda. Era por isso que qualquer
+ * tentativa de alinhar algo à esquerda lia como "levemente deslocado": não
+ * havia esquerda, havia uma coluna estreita boiando no meio.
+ *
+ * Pior: o header tinha uma fórmula PRÓPRIA (`max(60rem, 100vw - 20vw)`) e
+ * ficava com 912px enquanto a página ficava com 640. Logo e conteúdo nunca
+ * começaram na mesma coluna. Agora a largura mora aqui e os dois a importam.
+ *
+ * O respiro lateral generoso continua — era pedido de quem usa zoom de 125% —
+ * mas agora ele é padding de verdade, não desconto percentual sobre um teto
+ * que já era pequeno. Em 1920px dá 1280px úteis; com zoom de 125% (viewport
+ * de 1536) dá os mesmos 1280, que é o ponto onde o pedido original importa.
+ */
+export const LARGURA_SITE = "mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12 xl:px-16";
+
 const LARGURAS = {
   /** Largura do site: header, rodapé, listas e grades. */
-  padrao: "max-w-5xl px-4 sm:px-6 lg:px-[10vw]",
+  padrao: LARGURA_SITE,
   /**
-   * Coluna de leitura (legal, formulários). Sem a margem de 10vw: numa caixa
-   * estreita ela come o conteúdo (foi o que quebrou o /sobre em telas largas).
+   * Coluna de leitura (legal, formulários). Mais estreita de propósito: texto
+   * corrido passa de ~65 caracteres por linha e o olho perde a volta.
    */
-  texto: "max-w-3xl px-4 sm:px-6",
+  texto: "mx-auto w-full max-w-3xl px-5 sm:px-8",
 } as const;
 
 /**
- * A caixa que alinha o site inteiro: mesmo máximo, mesmo respiro lateral e a
- * margem de 10% da tela no desktop (pedida pra quem usa zoom de 125%). Header,
- * rodapé e páginas usam este componente, então logo, conteúdo e rodapé
- * começam na mesma coluna.
+ * A caixa que alinha o site inteiro. Header, rodapé e páginas usam este
+ * componente, então logo, conteúdo e rodapé começam na mesma coluna.
  */
 export function Container({
   children,
@@ -27,9 +46,5 @@ export function Container({
   largura?: keyof typeof LARGURAS;
   as?: ElementType;
 }) {
-  return (
-    <Tag className={`mx-auto w-full ${LARGURAS[largura]} ${className ?? ""}`}>
-      {children}
-    </Tag>
-  );
+  return <Tag className={`${LARGURAS[largura]} ${className ?? ""}`}>{children}</Tag>;
 }

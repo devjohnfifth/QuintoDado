@@ -1,8 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LARGURA_SITE } from "@/components/site/container";
 
 export default function CarregandoMesas() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-[10vw]">
+    <div className={`${LARGURA_SITE} py-16`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <Skeleton className="size-10 rounded-xl" />

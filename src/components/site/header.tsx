@@ -9,6 +9,7 @@ import { NotificationBell } from "./notification-bell";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { buttonVariants } from "@/components/ui/button";
+import { LARGURA_SITE } from "@/components/site/container";
 
 async function buscarSessao() {
   if (!isSupabaseConfigured()) return null;
@@ -65,7 +66,7 @@ export async function SiteHeader() {
       {/* Largura própria: segue a coluna do conteúdo (que tem a margem de 10vw),
           mas nunca fica abaixo de 60rem — senão logo, menu e conta não cabem
           numa linha só em telas largas, onde os 10vw comem muito espaço. */}
-      <div className="barra-encolhe mx-auto flex h-16 w-full max-w-[max(60rem,calc(min(64rem,100vw)_-_20vw))] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className={`barra-encolhe ${LARGURA_SITE} flex h-16 items-center justify-between gap-4`}>
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-2 whitespace-nowrap font-heading text-lg font-bold tracking-tight"

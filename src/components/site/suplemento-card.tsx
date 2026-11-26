@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Dices, Sparkles } from "lucide-react";
-import { TIPO_SUPLEMENTO, type TipoSuplemento } from "@/lib/suplementos/labels";
+import { TIPO_SUPLEMENTO, type TipoSuplemento, ICONE_TIPO, TRAMA_TIPO } from "@/lib/suplementos/labels";
 import type { SuplementoCardData } from "@/lib/suplementos/publico";
 import { CardMidia } from "@/components/site/card-midia";
 import { Selo } from "@/components/site/selo";
@@ -16,13 +16,17 @@ export function SuplementoCard({
   noticia?: boolean;
 }) {
   const t = useTranslations("Suplementos");
-  const tipo = TIPO_SUPLEMENTO[suplemento.tipo as TipoSuplemento]?.rotulo ?? suplemento.tipo;
+  const chaveTipo = suplemento.tipo as TipoSuplemento;
+  const tipo = TIPO_SUPLEMENTO[chaveTipo]?.rotulo ?? suplemento.tipo;
 
   return (
     <CardMidia
       href={`/suplementos/${suplemento.slug}`}
       imagem={suplemento.capa_url}
-      iconeSemImagem={Dices}
+      // A capa gerada herda a cara do tipo: ícone e trama próprios, em vez
+      // do mesmo dado roxo em todos.
+      iconeSemImagem={ICONE_TIPO[chaveTipo] ?? Dices}
+      tramaSemImagem={TRAMA_TIPO[chaveTipo]}
       destaque={destaque}
       selosImagem={
         <>

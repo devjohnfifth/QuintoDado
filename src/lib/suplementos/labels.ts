@@ -1,3 +1,6 @@
+import type { LucideIcon } from "lucide-react";
+import { ClipboardList, FlaskConical, Gem, Map, MonitorPlay, Palette, Scroll, Shapes, Swords } from "lucide-react";
+import type { TramaCapa } from "@/components/site/card-midia";
 export const TIPOS_SUPLEMENTO = [
   "tabela_encontros",
   "tabela_loot",
@@ -78,3 +81,38 @@ export function formatarTamanho(bytes: number | null): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
+
+/**
+ * Cara de cada tipo na capa gerada (quando o suplemento não tem imagem).
+ *
+ * Antes TODO suplemento sem capa saía com o mesmo dado e a mesma trama de
+ * hexágono, então seis cards numa grade viravam seis retângulos iguais. O
+ * tipo é a informação mais útil que a capa pode carregar de relance: mapa
+ * tem cara de mapa, ficha tem cara de ficha.
+ *
+ * Fica aqui, junto dos outros rótulos de enum, pra tipo novo não nascer sem
+ * cara — o `Record` obriga a escolher uma.
+ */
+export const ICONE_TIPO: Record<TipoSuplemento, LucideIcon> = {
+  tabela_encontros: Swords,
+  tabela_loot: Gem,
+  mapa: Map,
+  arte: Palette,
+  homebrew: FlaskConical,
+  aventura: Scroll,
+  ficha: ClipboardList,
+  token: Shapes,
+  modulo_vtt: MonitorPlay,
+};
+
+export const TRAMA_TIPO: Record<TipoSuplemento, TramaCapa> = {
+  tabela_encontros: "hex",
+  tabela_loot: "hex",
+  mapa: "grade",
+  arte: "losango",
+  homebrew: "hex-grande",
+  aventura: "hex-grande",
+  ficha: "grade",
+  token: "losango",
+  modulo_vtt: "grade",
+};

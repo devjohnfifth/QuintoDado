@@ -11,18 +11,43 @@ function semente(texto: string) {
   return h / 100000;
 }
 
+/** Tramas disponíveis. A escolha é por TIPO de conteúdo, não por sorteio. */
+export type TramaCapa = "hex" | "hex-grande" | "losango" | "grade";
+
 /**
  * Fundo de quando não há imagem.
  *
- * Varia por item (`chave`): ângulo, cores e trama mudam, então uma grade de
- * cards sem capa deixa de ser cinco retângulos idênticos — tudo dentro do
- * azul e do roxo da marca, sem cor de fora da paleta.
+ * A versão anterior sorteava tudo pela chave do item, mas girava a matiz em
+ * apenas 60° e usava o mesmo ícone pra todo mundo. Resultado: numa grade de
+ * seis suplementos saíam seis retângulos roxos iguais, e o olho não tinha
+ * onde pousar.
+ *
+ * Cor não resolve isso: entre o azul (#4F7DF3) e o roxo (#9B5CF6) da marca
+ * cabem uns 40° de matiz, e sair disso quebraria a identidade (já aconteceu
+ * uma vez com um âmbar, ver CLAUDE.md). Então a diferença vem de onde ela
+ * pode vir sem custo nenhum de identidade:
+ *
+ *   · o ÍCONE, que agora é do tipo do conteúdo — mapa não parece tabela
+ *   · a TRAMA, idem: grade pra mapa, hexágono pra tabela, losango pra arte
+ *   · a COMPOSIÇÃO, com ângulo e clarão variando muito mais do que antes
+ *   · o VALOR, porque claro e escuro separam tão bem quanto matiz
  */
-export function FundoSemImagem({ icone: Icone, chave = "" }: { icone?: LucideIcon; chave?: string }) {
+export function FundoSemImagem({
+  icone: Icone,
+  chave = "",
+  trama: tramaPedida,
+}: {
+  icone?: LucideIcon;
+  chave?: string;
+  trama?: TramaCapa;
+}) {
   const s = semente(chave);
-  const angulo = Math.round(120 + s * 140);
-  const matiz = Math.round(s * 60) - 20;
-  const trama = s > 0.66 ? "losango" : s > 0.33 ? "hex-grande" : "hex";
+  // Ângulo em toda a volta, não num arco de 140°.
+  const angulo = Math.round(s * 360);
+  const matiz = Math.round(s * 34) - 17;
+  // Escuridão por item: duas capas do mesmo tipo não saem no mesmo tom.
+  const peso = 38 + Math.round(s * 34);
+  const trama: TramaCapa = tramaPedida ?? (s > 0.66 ? "losango" : s > 0.33 ? "hex-grande" : "hex");
 
   const PADROES: Record<string, string> = {
     hex: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='69' viewBox='0 0 80 92'%3E%3Cpath d='M40 0 L80 23 V69 L40 92 L0 69 V23 Z' fill='none' stroke='%23F5F5FA' stroke-width='1.5' opacity='0.16'/%3E%3C/svg%3E",
@@ -30,6 +55,9 @@ export function FundoSemImagem({ icone: Icone, chave = "" }: { icone?: LucideIco
       "%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='126' viewBox='0 0 80 92'%3E%3Cpath d='M40 0 L80 23 V69 L40 92 L0 69 V23 Z' fill='none' stroke='%23F5F5FA' stroke-width='1' opacity='0.2'/%3E%3C/svg%3E",
     losango:
       "%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 2 L46 24 L24 46 L2 24 Z' fill='none' stroke='%23F5F5FA' stroke-width='1.2' opacity='0.14'/%3E%3C/svg%3E",
+    /* Grade de mapa de batalha: é a trama de mapa e de módulo de VTT. */
+    grade:
+      "%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0 H40 M0 20 H40 M0 0 V40 M20 0 V40' fill='none' stroke='%23F5F5FA' stroke-width='1' opacity='0.17'/%3E%3C/svg%3E",
   };
 
   return (
@@ -37,7 +65,8 @@ export function FundoSemImagem({ icone: Icone, chave = "" }: { icone?: LucideIco
       aria-hidden
       className="absolute inset-0 flex items-center justify-center"
       style={{
-        backgroundImage: `linear-gradient(${angulo}deg, color-mix(in oklch, var(--qd-primaria) 55%, transparent), color-mix(in oklch, var(--qd-secundaria) 55%, transparent))`,
+        backgroundImage: `linear-gradient(${angulo}deg, color-mix(in oklch, var(--qd-primaria) ${peso}%, transparent), color-mix(in oklch, var(--qd-secundaria) ${peso + 18}%, transparent))`,
+        backgroundColor: "var(--qd-superficie-1)",
         filter: `hue-rotate(${matiz}deg)`,
       }}
     >
@@ -47,7 +76,7 @@ export function FundoSemImagem({ icone: Icone, chave = "" }: { icone?: LucideIco
       <div
         className="absolute inset-0"
         style={{
-          backgroundImage: `radial-gradient(60% 70% at ${Math.round(20 + s * 60)}% ${Math.round(10 + s * 40)}%, color-mix(in oklch, var(--qd-secundaria) 45%, transparent), transparent 70%)`,
+          backgroundImage: `radial-gradient(${Math.round(45 + s * 45)}% ${Math.round(50 + s * 40)}% at ${Math.round(8 + s * 84)}% ${Math.round(6 + s * 78)}%, color-mix(in oklch, var(--qd-secundaria) ${Math.round(32 + s * 30)}%, transparent), transparent 70%)`,
         }}
       />
       {Icone && <Icone className="relative size-10 text-white/80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]" />}
@@ -64,6 +93,7 @@ export function CardMidia({
   href,
   imagem,
   iconeSemImagem,
+  tramaSemImagem,
   selosImagem,
   destaque = false,
   className,
@@ -72,6 +102,8 @@ export function CardMidia({
   href: string;
   imagem: string | null;
   iconeSemImagem?: LucideIcon;
+  /** Trama da capa gerada — vem do tipo do conteúdo, não de sorteio. */
+  tramaSemImagem?: TramaCapa;
   /** Selos sobre a imagem, no canto superior. */
   selosImagem?: ReactNode;
   destaque?: boolean;
@@ -98,7 +130,7 @@ export function CardMidia({
             sizes={destaque ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 320px, (min-width: 640px) 45vw, 100vw"}
           />
         ) : (
-          <FundoSemImagem icone={iconeSemImagem} chave={href} />
+          <FundoSemImagem icone={iconeSemImagem} chave={href} trama={tramaSemImagem} />
         )}
         <BrilhoCursor cor="var(--qd-secundaria)" />
         {selosImagem && <div className="absolute inset-x-3 top-3 z-20 flex flex-wrap justify-between gap-2">{selosImagem}</div>}

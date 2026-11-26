@@ -132,11 +132,30 @@ async function contarConteudo() {
 }
 
 /** Cabeçalho de seção da home: título, subtítulo e "ver todos" (no celular o link desce pro fim da seção). */
+/**
+ * Respiro de cada seção.
+ *
+ * Toda seção da home tinha `py-20` — 80px em cima e embaixo, sempre, com um
+ * fio de 1px igual separando. Rolar a página era ouvir um metrônomo: cinco
+ * blocos de altura parecida, mesma moldura, mesmo cabeçalho. Era essa
+ * uniformidade, mais que a falta de efeito, que fazia o site parecer
+ * template.
+ *
+ * Agora o ritmo varia de propósito. `amplo` abre espaço antes do conteúdo
+ * mais importante; `justo` comprime o que é continuação do bloco anterior.
+ */
+const RESPIRO = {
+  amplo: "py-24 sm:py-36",
+  padrao: "py-20 sm:py-28",
+  justo: "pb-20 pt-10 sm:pb-28 sm:pt-12",
+} as const;
+
 function SecaoHome({
   titulo,
   subtitulo,
   verTodos,
   fundo = false,
+  respiro = "padrao",
   children,
 }: {
   titulo: string;
@@ -144,6 +163,7 @@ function SecaoHome({
   verTodos: { href: string; texto: string };
   /** true = seção sobre painel, pra alternar com as de fundo preto. */
   fundo?: boolean;
+  respiro?: keyof typeof RESPIRO;
   children: React.ReactNode;
 }) {
   const link = (classe: string) => (
@@ -155,17 +175,28 @@ function SecaoHome({
   return (
     // `fundo` alterna entre o preto do site e um painel um degrau acima:
     // é o que dá ritmo à rolagem, em vez de tudo chapado igual.
-    <Reveal className={`relative border-t border-border/60 py-20 ${fundo ? "textura-grao bg-superficie" : ""}`}>
+    // O fio de 1px entre TODAS as seções saiu: ele desenhava a grade e
+    // denunciava que os blocos eram iguais. Quem separa agora é a troca de
+    // superfície e o espaço — a seção sobre painel ganha borda porque ali a
+    // mudança de fundo precisa de um limite nítido.
+    <Reveal
+      className={`relative ${RESPIRO[respiro]} ${
+        fundo ? "textura-grao border-y border-border/50 bg-superficie" : ""
+      }`}
+    >
       <Container className="relative">
-        <div className="flex items-end justify-between gap-4">
-          <div>
+        {/* O cabeçalho ocupa uma coluna, não a largura toda: com o container
+            alargado, um subtítulo esticado de ponta a ponta ficava com linha
+            longa demais pro olho voltar. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="max-w-2xl">
             <h2 className="titulo-display titulo-secao">{titulo}</h2>
-            <p className="mt-2 max-w-xl text-muted-foreground">{subtitulo}</p>
+            <p className="mt-3 max-w-xl text-muted-foreground">{subtitulo}</p>
           </div>
           {link("hidden shrink-0 sm:inline-flex")}
         </div>
-        <div className="mt-8">{children}</div>
-        {link("mt-6 flex justify-center sm:hidden")}
+        <div className="mt-10 sm:mt-12">{children}</div>
+        {link("mt-8 flex justify-center sm:hidden")}
       </Container>
     </Reveal>
   );
@@ -379,6 +410,7 @@ export default async function HomePage({
           titulo={t("eventos.titulo")}
           subtitulo={t("eventos.subtitulo")}
           verTodos={{ href: "/eventos", texto: t("eventos.verTodos") }}
+          respiro="amplo"
         >
           {noticias.length <= 3 ? (
             <GradeAdaptavel itens={noticias} chave={(n) => n.chave} render={renderNoticia} />
@@ -402,6 +434,7 @@ export default async function HomePage({
           subtitulo={t("suplementosRecentes.subtitulo")}
           verTodos={{ href: "/suplementos", texto: t("suplementosRecentes.verTodos") }}
           fundo
+          respiro="justo"
         >
           <GradeAdaptavel
             itens={suplementos}
@@ -416,6 +449,7 @@ export default async function HomePage({
           titulo={t("mesasAbertas.titulo")}
           subtitulo={t("mesasAbertas.subtitulo")}
           verTodos={{ href: "/mesas", texto: t("mesasAbertas.verTodas") }}
+          respiro="amplo"
         >
           <GradeAdaptavel
             itens={mesasAbertas}
@@ -427,9 +461,9 @@ export default async function HomePage({
       )}
 
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
-      <Reveal className="relative border-t border-border/60 py-20">
+      <Reveal className="relative py-20 sm:py-28">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
             <h2 className="titulo-display titulo-secao">{t("faq.titulo")}</h2>
             <div className="relative overflow-hidden rounded-2xl painel">
               <D20MarcaDagua className="pointer-events-none absolute -right-14 -top-14 size-64 text-foreground/[0.035]" />
@@ -473,25 +507,42 @@ export default async function HomePage({
         }}
       />
 
-      {/* Comunidade */}
-      <Reveal className="relative border-t border-border/60 py-20">
+      {/*
+        Comunidade — o fechamento da página.
+
+        Era uma pilha centralizada: ícone redondo, título, parágrafo, botão.
+        Ou seja, exatamente o mesmo desenho do herói. A home abria e fechava
+        com a mesma composição, e isso é metade da sensação de template.
+
+        Agora é um bloco editorial de duas colunas: o convite à esquerda, a
+        ação à direita, com o d20 vazando pela borda. Mesmo conteúdo, mesma
+        força de CTA, composição que não rima com o topo.
+      */}
+      <Reveal className="relative pb-24 pt-16 sm:pb-32 sm:pt-20">
         <Container>
-          <div className="brilho-marca textura-grao relative overflow-hidden rounded-3xl border border-primary/30 px-6 py-14 text-center shadow-[0_0_60px_-20px_color-mix(in_oklch,var(--qd-secundaria)_70%,transparent)] sm:px-10">
-            <D20MarcaDagua className="pointer-events-none absolute -left-16 -top-16 size-80 text-foreground/[0.04]" />
-            <D20MarcaDagua className="pointer-events-none absolute -bottom-20 -right-16 size-72 text-foreground/[0.03]" />
-            <div className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-marca text-white shadow-[0_10px_30px_-10px_color-mix(in_oklch,var(--qd-secundaria)_80%,transparent)]">
-              <MessageCircle className="size-7" aria-hidden />
+          <div className="brilho-marca textura-grao relative overflow-hidden rounded-3xl border border-primary/25 px-6 py-12 shadow-[0_0_80px_-24px_color-mix(in_oklch,var(--qd-secundaria)_70%,transparent)] sm:px-10 sm:py-14 lg:px-14">
+            <D20MarcaDagua className="pointer-events-none absolute -right-24 -top-24 size-[30rem] text-foreground/[0.05]" />
+
+            <div className="relative grid items-center gap-8 lg:grid-cols-[1.6fr_auto] lg:gap-16">
+              <div className="max-w-2xl">
+                <p className="rotulo-caps flex items-center gap-2 text-primary">
+                  <MessageCircle className="size-4" aria-hidden />
+                  {t("comunidade.rotulo")}
+                </p>
+                <h2 className="titulo-display titulo-secao mt-3">{t("comunidade.titulo")}</h2>
+                <p className="mt-4 max-w-xl text-lg text-foreground/80">{t("comunidade.corpo")}</p>
+              </div>
+
+              <a
+                href={SITE_LINKS.whatsappComunidade}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "marca", size: "lg", className: "w-full shrink-0 lg:w-auto" })}
+              >
+                <MessageCircle className="size-4" aria-hidden />
+                {t("comunidade.cta")}
+              </a>
             </div>
-            <h2 className="titulo-display titulo-secao mt-5">{t("comunidade.titulo")}</h2>
-            <p className="mx-auto mt-2 max-w-lg text-muted-foreground">{t("comunidade.corpo")}</p>
-            <a
-              href={SITE_LINKS.whatsappComunidade}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "marca", size: "lg", className: "mt-6" })}
-            >
-              {t("comunidade.cta")}
-            </a>
           </div>
         </Container>
       </Reveal>

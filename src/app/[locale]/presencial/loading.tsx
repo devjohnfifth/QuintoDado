@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LARGURA_SITE } from "@/components/site/container";
 
 export default function CarregandoPresencial() {
   return (
@@ -8,7 +9,7 @@ export default function CarregandoPresencial() {
         <Skeleton className="mx-auto mt-4 h-5 w-96 max-w-full" />
         <Skeleton className="mx-auto mt-8 h-11 w-40 rounded-full" />
       </div>
-      <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:max-w-5xl lg:px-[10vw]">
+      <div className={`${LARGURA_SITE} pb-16`}>
         <div className="grid gap-4 lg:grid-cols-2">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-40 w-full rounded-2xl" />

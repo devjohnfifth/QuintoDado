@@ -2,6 +2,7 @@ import { redirect } from "@/i18n/navigation";
 import { AdminNav } from "./admin-nav";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { LARGURA_SITE } from "@/components/site/container";
 
 export const metadata = { robots: { index: false } };
 
@@ -47,7 +48,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-[10vw]">
+    <div className={`${LARGURA_SITE} py-10`}>
       <AdminNav />
       {children}
     </div>
