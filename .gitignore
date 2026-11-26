@@ -44,3 +44,8 @@ next-env.d.ts
 # claude code — launch.json é compartilhado; o resto é local da máquina
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Skills de terceiro (emilkowalski/skills). Instaladas no nível de usuário,
+# em ~/.claude/skills — aqui dentro só sobra a cópia do instalador.
+.agents/
+skills-lock.json
