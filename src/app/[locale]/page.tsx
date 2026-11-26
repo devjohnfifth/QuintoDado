@@ -156,6 +156,7 @@ function SecaoHome({
   verTodos,
   fundo = false,
   respiro = "padrao",
+  sangra = false,
   children,
 }: {
   titulo: string;
@@ -164,6 +165,8 @@ function SecaoHome({
   /** true = seção sobre painel, pra alternar com as de fundo preto. */
   fundo?: boolean;
   respiro?: keyof typeof RESPIRO;
+  /** Conteúdo sai da caixa e corre até a borda da tela. */
+  sangra?: boolean;
   children: React.ReactNode;
 }) {
   const link = (classe: string) => (
@@ -195,9 +198,13 @@ function SecaoHome({
           </div>
           {link("hidden shrink-0 sm:inline-flex")}
         </div>
-        <div className="mt-10 sm:mt-12">{children}</div>
-        {link("mt-8 flex justify-center sm:hidden")}
+        {!sangra && <div className="mt-10 sm:mt-12">{children}</div>}
+        {link(`${sangra ? "mt-10" : "mt-8"} flex justify-center sm:hidden`)}
       </Container>
+      {/* Fora do Container de propósito: a trilha começa alinhada ao título
+          e corre até sair pela direita. É o que diz "tem mais" sem precisar
+          de seta nem de texto. */}
+      {sangra && <div className="mt-10 sm:mt-12">{children}</div>}
     </Reveal>
   );
 }
@@ -435,12 +442,15 @@ export default async function HomePage({
           verTodos={{ href: "/suplementos", texto: t("suplementosRecentes.verTodos") }}
           fundo
           respiro="justo"
+          sangra
         >
-          <GradeAdaptavel
-            itens={suplementos}
-            chave={(s) => s.slug}
-            render={(s, destaque) => <SuplementoCard suplemento={s} destaque={destaque} />}
-          />
+          <ul className="sangria-alinhada trilha-sem-barra flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2">
+            {suplementos.map((s) => (
+              <li key={s.slug} className="w-[17rem] shrink-0 snap-start sm:w-[20rem]">
+                <SuplementoCard suplemento={s} />
+              </li>
+            ))}
+          </ul>
         </SecaoHome>
       )}
 

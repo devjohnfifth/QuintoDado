@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -15,20 +15,26 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-heading",
-  subsets: ["latin"],
-});
-
 /**
- * Fonte de display: só nos títulos grandes (topo das páginas e das seções).
- * É o que dá personalidade sem comprometer a leitura do corpo, que segue na
- * Inter. Space Grotesk continua nos títulos menores e nos selos.
+ * Duas fontes, não três.
+ *
+ * Eram Inter (corpo), Space Grotesk (títulos menores e selos) e Bricolage
+ * (display). Três grotescas parecidas disputando a mesma voz — e três
+ * downloads. Com pesos e tamanhos próximos, ninguém notava a diferença
+ * entre a Space Grotesk e a Inter; o que se notava era o site não ter
+ * caráter nenhum.
+ *
+ * Agora o par tem contraste de verdade: a Bricolage, que é larga e com
+ * personalidade, assume display E títulos; a Inter, neutra, fica com corpo,
+ * interface e os rótulos em caixa-alta. Uma fala, a outra informa.
  */
 const bricolage = Bricolage_Grotesque({
   variable: "--font-display",
   subsets: ["latin"],
 });
+
+// `--font-heading` aponta pra esta mesma fonte no globals.css — uma
+// declaração só, um download só.
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -86,7 +92,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className="dark">
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${bricolage.variable} antialiased`}
+        className={`${inter.variable} ${bricolage.variable} antialiased`}
       >
         <NextIntlClientProvider messages={messages}>
           <a

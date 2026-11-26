@@ -70,6 +70,10 @@
   /* Superfícies empilhadas: fundo < painel < destaque. */
   --qd-superficie-1: #12121f;
   --qd-superficie-2: #1a1a2e;
+  /* Títulos usam a mesma fonte do display. Era a Space Grotesk, que ficava
+     perto demais da Inter pra valer um terceiro download. */
+  --font-heading: var(--font-display);
+
   --qd-texto: #f5f5fa;
   --qd-texto-suave: #a0a0b8;
   --qd-sucesso: #34d399;
@@ -379,7 +383,9 @@ select:focus-visible,
 
 /** Rótulo em caixa-alta: metadado, "o que é isto", eyebrow de seção. */
 @utility rotulo-caps {
-  font-family: var(--font-heading), sans-serif;
+  /* Neutra de propósito: a de display tem letra com personalidade demais
+     pra caixa-alta de 12px, onde o que importa é ler rápido. */
+  font-family: var(--font-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -489,6 +495,62 @@ select:focus-visible,
 }
 
 
+
+/* =====================================================================
+ * Sangria alinhada.
+ *
+ * Trilha que começa na mesma coluna do título e corre até sair pela borda
+ * direita da tela. É a única quebra de formato da home: todas as seções
+ * eram grade dentro da mesma caixa, e grade atrás de grade é o que faz uma
+ * página parecer catálogo.
+ *
+ * O padding repete, de propósito, os degraus do LARGURA_SITE — é o que
+ * garante que o primeiro card nasça exatamente embaixo do "S" do título. Se
+ * a largura do site mudar, muda aqui junto.
+ * ===================================================================== */
+.sangria-alinhada {
+  /*
+   * `scroll-padding-inline-start` anda junto com o padding, e não é
+   * detalhe: com `snap-mandatory`, o navegador encosta o primeiro item no
+   * início da área de rolagem e rola justamente os pixels do padding — a
+   * trilha nascia deslocada e o primeiro card aparecia cortado na borda.
+   */
+  padding-inline: 1.25rem;
+  scroll-padding-inline-start: 1.25rem;
+}
+@media (min-width: 640px) {
+  .sangria-alinhada {
+    padding-inline: 2rem;
+    scroll-padding-inline-start: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .sangria-alinhada {
+    padding-inline: 3rem;
+    scroll-padding-inline-start: 3rem;
+  }
+}
+@media (min-width: 1280px) {
+  .sangria-alinhada {
+    /*
+     * Acompanha a centralização da caixa de 88rem. É `100%` e não `100vw`
+     * de propósito: `100vw` inclui a barra de rolagem, e os 15px dela
+     * desalinhavam a trilha do título por 8px — perto o bastante pra passar
+     * batido e errado o bastante pra ler como desleixo.
+     */
+    padding-inline: max(4rem, calc((100% - 88rem) / 2 + 4rem));
+    scroll-padding-inline-start: max(4rem, calc((100% - 88rem) / 2 + 4rem));
+  }
+}
+
+/* A barra de rolagem da trilha some: quem navega por ela usa arraste,
+   roda ou teclado, e a barra cortava o card de baixo. */
+.trilha-sem-barra {
+  scrollbar-width: none;
+}
+.trilha-sem-barra::-webkit-scrollbar {
+  display: none;
+}
 
 /* =====================================================================
  * Entrada do herói.
