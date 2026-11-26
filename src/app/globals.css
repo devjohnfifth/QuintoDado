@@ -55,29 +55,51 @@
 }
 
 :root {
-  /* Tokens de marca — ver CLAUDE.md > Identidade visual */
-  --qd-fundo: #0b0b14;
-  --qd-superficie: #14142099;
-  --qd-primaria: #4f7df3;
-  --qd-secundaria: #9b5cf6;
+  /* ---------------------------------------------------------------------
+   * Paleta "luz de mesa" — ver CLAUDE.md > Identidade visual.
+   *
+   * A anterior era fundo azul-violeta com gradiente azul→roxo em superfície
+   * grande, que é literalmente a paleta padrão de SaaS e de IA. Era a maior
+   * fonte de "genérico" do site.
+   *
+   * O princípio aqui, e é o que impede isto de virar acento solto:
+   * ÂMBAR É LUZ, ROXO É SOMBRA. Não são duas cores concorrendo — é uma
+   * fonte de luz e a sombra fria que ela deixa. O âmbar só aparece onde
+   * algo está aceso: ação principal, foco, item ativo, resultado do dado,
+   * fio do card sob o ponteiro. O roxo fica nas bordas frias, no brilho sob
+   * painel elevado e no d20.
+   *
+   * (Um âmbar já foi tentado e revertido neste projeto. A diferença é essa
+   * regra: lá era um acento espalhado sem critério, aqui é a luz da cena.)
+   * ------------------------------------------------------------------- */
+  --qd-fundo: #0a0a0b;
+  --qd-superficie: #16141299;
+  /* A luz. `primaria` continua sendo o nome porque é o que o Tailwind e o
+     shadcn leem — o que mudou é o que ela significa. */
+  --qd-primaria: #e9a23b;
+  /* A sombra. O roxo da marca, dessaturado: ele deixou de ser co-estrela. */
+  --qd-secundaria: #6b5bd2;
+  /* O âmbar apagado: estado pressionado, brasa. */
+  --qd-brasa: #c77b2a;
+  /* O gradiente sobreviveu só no monograma. Em superfície grande ele é a
+     coisa mais datada que o site tinha. */
   --qd-gradiente: linear-gradient(135deg, #4f7df3, #a855f7);
-  /*
-   * Sem cor de acento fora da paleta. A hierarquia sai do azul, do roxo e do
-   * gradiente da marca (ver CLAUDE.md > Identidade visual) — um âmbar tinha
-   * sido introduzido aqui e acabou espalhado pelo site inteiro, puxando tudo
-   * pra fora da identidade.
-   */
-  /* Superfícies empilhadas: fundo < painel < destaque. */
-  --qd-superficie-1: #12121f;
-  --qd-superficie-2: #1a1a2e;
+
+  /* Superfícies empilhadas: fundo < painel < destaque. Quentes de
+     propósito — madeira na sombra, não plástico azul. */
+  --qd-superficie-1: #141312;
+  --qd-superficie-2: #1c1a17;
   /* Títulos usam a mesma fonte do display. Era a Space Grotesk, que ficava
      perto demais da Inter pra valer um terceiro download. */
   --font-heading: var(--font-display);
 
-  --qd-texto: #f5f5fa;
-  --qd-texto-suave: #a0a0b8;
+  /* Branco quente: branco azulado ao lado de âmbar lê como sujo. */
+  --qd-texto: #f2efea;
+  --qd-texto-suave: #a8a099;
   --qd-sucesso: #34d399;
-  --qd-alerta: #fbbf24;
+  /* Aviso teve que sair do amarelo: `#fbbf24` ficou idêntico à luz da
+     marca, e "atenção" não pode parecer "destaque". */
+  --qd-alerta: #e0603c;
   --qd-erro: #f87171;
 
   /* ---------------------------------------------------------------------
@@ -147,15 +169,16 @@
 .dark {
   --background: var(--qd-fundo);
   --foreground: var(--qd-texto);
-  --card: #14142e;
+  --card: #191714;
   --card-foreground: var(--qd-texto);
-  --popover: #14142e;
+  --popover: #191714;
   --popover-foreground: var(--qd-texto);
   --primary: var(--qd-primaria);
-  --primary-foreground: #f5f5fa;
+  /* Escuro sobre o âmbar: branco sobre âmbar dá 2,2:1 e reprova. */
+  --primary-foreground: #17120a;
   --secondary: var(--qd-secundaria);
-  --secondary-foreground: #f5f5fa;
-  --muted: #1c1c33;
+  --secondary-foreground: #f2efea;
+  --muted: #211e1a;
   --muted-foreground: var(--qd-texto-suave);
   --accent: var(--qd-secundaria);
   --accent-foreground: #f5f5fa;
@@ -168,7 +191,7 @@
   --chart-3: var(--qd-sucesso);
   --chart-4: var(--qd-alerta);
   --chart-5: var(--qd-erro);
-  --sidebar: #0e0e1c;
+  --sidebar: #110f0e;
   --sidebar-foreground: var(--qd-texto);
   --sidebar-primary: var(--qd-primaria);
   --sidebar-primary-foreground: #f5f5fa;
@@ -247,33 +270,25 @@ select:focus-visible,
  * a página os elementos sumiam e voltavam a cada passada. Chegada é um
  * gesto que acontece uma vez.
  *
- * O que protege contra "preso invisível" é a dependência do atributo
- * `data-revelar-pronto`, que só existe depois que o JS armou tudo: sem JS,
- * ou com erro na hidratação, nada abaixo é aplicado e o conteúdo fica como
- * veio do servidor — visível.
+ * O que protege contra "preso invisível" é o atributo `data-revelar`, que
+ * o próprio React renderiza e que NÃO existe no HTML do servidor: sem JS,
+ * sem hidratação, ou com movimento reduzido, nada abaixo casa e o conteúdo
+ * fica como veio — visível.
+ *
+ * Os filhos não entram em cascata junto: duas camadas de entrada no mesmo
+ * container (o bloco aparecendo e os cards aparecendo dentro dele) é o erro
+ * que a regra "uma entrada por container" descreve.
  */
 @media (prefers-reduced-motion: no-preference) {
-  [data-revelar-pronto] .revelar,
-  [data-revelar-pronto] .cascata > * {
+  .revelar[data-revelar] {
     transition:
       opacity 520ms var(--ease-suave),
       transform 520ms var(--ease-suave);
   }
 
-  [data-revelar-pronto] .revelar:not([data-visivel]),
-  [data-revelar-pronto] .cascata > :not([data-visivel]) {
+  .revelar[data-revelar="escondido"] {
     opacity: 0;
     transform: translateY(14px);
-  }
-
-  /* O desencontro por coluna faz a fileira entrar da esquerda pra direita
-     em vez de tudo de uma vez. Os passos fecham (60, 50) de propósito:
-     intervalo constante lê como fila, intervalo que diminui lê como onda. */
-  [data-revelar-pronto] .cascata > :nth-child(3n + 2) {
-    transition-delay: 60ms;
-  }
-  [data-revelar-pronto] .cascata > :nth-child(3n) {
-    transition-delay: 110ms;
   }
 }
 
@@ -327,6 +342,24 @@ select:focus-visible,
 }
 
 /** Elevação no hover: sobe, ganha sombra e um fio de luz da marca. */
+/*
+ * Fio aceso: a borda do card recebe a luz quando o ponteiro chega.
+ *
+ * Substitui o "elevar" (subir 2px + sombra + halo roxo) nos cards de
+ * mídia. Deslocar a peça inteira a cada passada do mouse é movimento de
+ * alta frequência sem propósito; acender a borda diz a mesma coisa —
+ * "isto responde" — sem mexer no layout.
+ */
+@utility fio-aceso {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--qd-texto) 8%, transparent);
+  transition: box-shadow 200ms var(--ease-suave);
+}
+.fio-aceso:hover {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--qd-primaria) 55%, transparent),
+    0 0 32px -10px color-mix(in oklch, var(--qd-primaria) 45%, transparent);
+}
+
 /*
  * Hover de card. Era 300ms: card é visto dezenas de vezes por sessão, e
  * pela regra de frequência isso é exatamente o que deve encurtar — 300ms
@@ -465,10 +498,17 @@ select:focus-visible,
   }
 }
 
+/*
+ * A barra nasce invisível sobre o herói e só ASSENTA depois que a página
+ * rola: fundo, desfoque e borda aparecem juntos. Antes ela já chegava com
+ * fundo sólido, cortando a foto do herói com uma faixa reta no topo.
+ */
 @keyframes barra-assenta {
   to {
+    background-color: color-mix(in oklch, var(--qd-fundo) 82%, transparent);
+    backdrop-filter: blur(12px);
     box-shadow: 0 14px 34px -18px rgb(0 0 0 / 90%);
-    border-bottom-color: color-mix(in oklch, var(--qd-texto) 16%, transparent);
+    border-bottom-color: color-mix(in oklch, var(--qd-texto) 12%, transparent);
   }
 }
 
@@ -552,6 +592,56 @@ select:focus-visible,
 }
 
 /* =====================================================================
+ * O d20 do herói: o objeto da marca, em tamanho de objeto.
+ *
+ * O site é sobre rolar dado e o d20 só existia como marca-d'água de 5% no
+ * canto. Aqui ele é presença — grande, atrás do texto, girando devagar
+ * conforme a página rola. `animation-timeline: scroll()` é o lugar certo
+ * pra isso: é movimento CONTÍNUO, ligado à posição, e desfazer ao subir é
+ * o comportamento esperado.
+ * ===================================================================== */
+@keyframes d20-gira {
+  from {
+    transform: rotate(-10deg) scale(1);
+  }
+  to {
+    transform: rotate(26deg) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .d20-heroi {
+      animation: d20-gira linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+/* =====================================================================
+ * Luz que segue o ponteiro.
+ *
+ * O gradiente da marca deixou de ser tinta no título e virou luz na cena;
+ * aqui ela passa a responder ao mouse. É decoração pura — e decoração é
+ * exatamente onde amortecimento vale a pena, porque seguir o cursor 1:1 lê
+ * como artificial. O componente interpola a posição quadro a quadro.
+ *
+ * Sem ponteiro fino (celular) as variáveis nunca mudam e o brilho fica
+ * parado no centro, que é o enquadramento pensado.
+ * ===================================================================== */
+@utility luz-ponteiro {
+  /* Abajur, não holofote: o raio é menor e a queda é curta, então a luz
+     tem BORDA — foco que some devagar vira névoa laranja e come a foto. */
+  background-image: radial-gradient(
+    26rem 26rem at var(--luz-x, 24%) var(--luz-y, 42%),
+    color-mix(in oklch, var(--qd-primaria) 34%, transparent),
+    color-mix(in oklch, var(--qd-brasa) 14%, transparent) 40%,
+    transparent 62%
+  );
+}
+
+/* =====================================================================
  * Entrada do herói.
  *
  * Não é "tudo aparece junto" nem "cada filho com o mesmo atraso" — atraso
@@ -568,6 +658,34 @@ select:focus-visible,
  * Nada aqui segura clique: o elemento já está no lugar e clicável desde o
  * primeiro quadro, o que muda é a opacidade.
  * ===================================================================== */
+/*
+ * O nome não faz fade: ele é DESCOBERTO, de cima pra baixo, como cartela
+ * de abertura. `clip-path` permite isso sem máscara extra no DOM.
+ *
+ * Termina em `inset(0)`, e NÃO em valor negativo: inset negativo deveria
+ * expandir a região, mas na prática o navegador trata como área vazia e o
+ * elemento inteiro some — foi exatamente o que aconteceu aqui, com o
+ * computed style dizendo `opacity: 1` e nada pintando na tela. Quem dá
+ * folga pro rabo do "Q" é o padding do próprio elemento.
+ */
+@keyframes heroi-revela {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroi-revela {
+    animation: heroi-revela 820ms var(--ease-firme) both;
+    animation-delay: var(--heroi-atraso, 0ms);
+  }
+}
+
 @keyframes heroi-entra {
   from {
     opacity: 0;

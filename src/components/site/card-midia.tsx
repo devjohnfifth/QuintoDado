@@ -85,9 +85,19 @@ export function FundoSemImagem({
 }
 
 /**
- * Card com imagem em cima e texto embaixo — base de evento e suplemento.
- * `destaque` (lista com um item só) vira horizontal a partir do `sm`, com a
- * imagem à esquerda, pra não sobrar um cartão pequeno perdido na tela.
+ * Card de mídia — base de evento e suplemento.
+ *
+ * Era arte em cima, texto embaixo, moldura em volta: a forma de card mais
+ * usada do mundo, e o site inteiro usava ela. Agora a arte ocupa o card
+ * todo e o texto DEITA sobre ela, num véu que escurece só a base. O card
+ * deixa de ser uma caixa com uma foto dentro e passa a ser a própria peça.
+ *
+ * No hover quem responde é a LUZ, não a posição: a arte escala 1.05 e um
+ * fio âmbar de 1px acende na borda. O card não sobe mais — card é visto
+ * dezenas de vezes por sessão, e deslocar tudo a cada passada do mouse é
+ * exatamente o movimento que a regra de frequência manda cortar.
+ *
+ * `destaque` (lista com um item só) vira horizontal a partir do `sm`.
  */
 export function CardMidia({
   href,
@@ -114,28 +124,45 @@ export function CardMidia({
   return (
     <Link
       href={href}
-      className={`group elevar hover:elevar-hover flex h-full overflow-hidden rounded-2xl painel ${
-        destaque ? "flex-col sm:flex-row" : "flex-col"
+      className={`group fio-aceso relative flex h-full overflow-hidden rounded-2xl bg-superficie ${
+        destaque ? "min-h-72 flex-col sm:flex-row sm:items-stretch" : "min-h-[22rem] flex-col"
       } ${className ?? ""}`}
     >
-      <div
-        className={`relative w-full shrink-0 overflow-hidden ${destaque ? "aspect-[16/9] sm:aspect-auto sm:min-h-64 sm:w-1/2" : "aspect-[16/9]"}`}
-      >
+      {/* A arte é o card, não um bloco dentro dele. */}
+      <div className={`absolute inset-0 ${destaque ? "sm:relative sm:w-1/2 sm:shrink-0" : ""}`}>
         {imagem ? (
           <Image
             src={imagem}
             alt=""
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes={destaque ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 320px, (min-width: 640px) 45vw, 100vw"}
+            className="object-cover transition-transform duration-500 ease-[--ease-suave] group-hover:scale-105"
+            sizes={destaque ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"}
           />
         ) : (
           <FundoSemImagem icone={iconeSemImagem} chave={href} trama={tramaSemImagem} />
         )}
-        <BrilhoCursor cor="var(--qd-secundaria)" />
-        {selosImagem && <div className="absolute inset-x-3 top-3 z-20 flex flex-wrap justify-between gap-2">{selosImagem}</div>}
+        {/* Véu só na base: escurecer a arte inteira pra "garantir" leitura
+            devolve o card chapado que a gente acabou de tirar. */}
+        <div
+          aria-hidden
+          className={`absolute inset-0 bg-gradient-to-t from-[var(--qd-fundo)] via-[color-mix(in_oklch,var(--qd-fundo)_72%,transparent)] to-transparent ${
+            destaque ? "sm:hidden" : ""
+          }`}
+        />
+        <BrilhoCursor cor="var(--qd-primaria)" />
       </div>
-      <div className={`flex flex-1 flex-col ${destaque ? "p-5 sm:p-6" : "p-4"}`}>{children}</div>
+
+      {selosImagem && (
+        <div className="absolute inset-x-4 top-4 z-20 flex flex-wrap justify-between gap-2">{selosImagem}</div>
+      )}
+
+      <div
+        className={`relative z-10 flex flex-1 flex-col justify-end ${
+          destaque ? "p-6 sm:p-7" : "p-5"
+        }`}
+      >
+        {children}
+      </div>
     </Link>
   );
 }

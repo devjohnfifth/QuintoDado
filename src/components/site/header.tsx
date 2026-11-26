@@ -62,7 +62,7 @@ export async function SiteHeader() {
   // 64 pra 52px e ganha sombra conforme a página desce, pra devolver altura ao
   // conteúdo sem sumir com a navegação.
   return (
-    <header id="cabecalho-site" className="barra-assenta sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md supports-backdrop-filter:bg-background/60">
+    <header id="cabecalho-site" className="barra-assenta sticky top-0 z-40 border-b border-transparent bg-transparent backdrop-blur-0 supports-backdrop-filter:bg-transparent">
       {/* Largura própria: segue a coluna do conteúdo (que tem a margem de 10vw),
           mas nunca fica abaixo de 60rem — senão logo, menu e conta não cabem
           numa linha só em telas largas, onde os 10vw comem muito espaço. */}

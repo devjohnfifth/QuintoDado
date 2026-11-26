@@ -45,13 +45,20 @@ export function SuplementoCard({
         </>
       }
     >
+      {/* Sem `mt-auto` aqui: quem empurra o bloco pro pé do card é o
+          `justify-end` do CardMidia. Os dois juntos separavam o título do
+          resto e o texto subia pra cima da arte clara. */}
       <p
-        className={`font-heading font-bold leading-tight transition-colors group-hover:text-primary ${destaque ? "text-2xl" : "text-lg"}`}
+        className={`titulo-display leading-tight transition-colors duration-200 ease-[--ease-suave] group-hover:text-primary ${
+          destaque ? "titulo-bloco" : "text-xl"
+        }`}
       >
         {suplemento.titulo}
       </p>
-      <p className={`mt-1 text-sm text-muted-foreground ${destaque ? "line-clamp-4" : "line-clamp-3"}`}>{suplemento.resumo}</p>
-      <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
+      <p className={`mt-2 text-sm text-foreground/70 ${destaque ? "line-clamp-3" : "line-clamp-2"}`}>
+        {suplemento.resumo}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-1.5">
         {noticia && <Selo tom="neutro">{tipo}</Selo>}
         <Selo>{suplemento.sistemas?.nome ?? t("generico")}</Selo>
         <Selo tom="sucesso">{t("gratuito")}</Selo>

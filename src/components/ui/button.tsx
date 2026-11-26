@@ -20,9 +20,13 @@ const buttonVariantsBase = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        // Primário da marca (gradiente em pílula) — a ação principal da tela.
+        // A ação principal da tela: a LUZ da paleta, sólida.
+        //
+        // Era o gradiente azul→roxo com texto branco — datado, e com 2,2:1
+        // de contraste no texto. Agora é âmbar chapado com texto escuro, e
+        // o brilho em volta é a luz que ele emite, não decoração.
         marca:
-          "rounded-full bg-marca text-white shadow-[0_0_0_0_rgba(79,125,243,0)] hover:shadow-[0_0_20px_-2px_rgba(139,92,246,0.6)]",
+          "rounded-full bg-primary text-primary-foreground shadow-[0_0_0_0_transparent] hover:shadow-[0_6px_28px_-6px_color-mix(in_oklch,var(--qd-primaria)_70%,transparent)]",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

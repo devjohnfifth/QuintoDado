@@ -10,6 +10,7 @@ const TONS = {
   neutro: "border border-border bg-card/60 text-muted-foreground",
   /** Sobre imagem: fundo escuro opaco pra ler em cima de qualquer arte. */
   imagem: "bg-black/75 text-white backdrop-blur-sm",
+  /* O selo aceso: usa a luz, com texto escuro por cima. */
   solido: "bg-primary text-primary-foreground",
 } as const;
 

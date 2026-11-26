@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
-import { RevelarAoEntrar } from "@/components/site/revelar-ao-entrar";
 import bannerOg from "@/assets/brand/banner-og.webp";
 import "../globals.css";
 
@@ -112,8 +111,6 @@ export default async function LocaleLayout({
               {children}
             </main>
             <SiteFooter />
-            {/* Arma a revelação por rolagem. Não renderiza nada. */}
-            <RevelarAoEntrar />
           </div>
         </NextIntlClientProvider>
         <Analytics />

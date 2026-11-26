@@ -22,6 +22,7 @@ import { listarSuplementos } from "@/lib/suplementos/publico";
 import { jsonLdSeguro } from "@/lib/json-ld";
 import mestreQuintao from "@/assets/brand/mestre-quintao.webp";
 import grupoJogandoRpg from "@/assets/brand/grupo-jogando-rpg.jpg";
+import { LuzQueSegue } from "@/components/site/luz-que-segue";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const jsonLd = {
@@ -295,14 +296,20 @@ export default async function HomePage({
         />
         {/*
           O gradiente da marca vira LUZ atrás do título, não tinta dentro
-          dele. Texto em gradiente é a assinatura mais datada que existe hoje,
-          e some em cima de foto; como fonte de luz, a mesma paleta dá
-          presença sem enfraquecer a leitura.
+          dele — e essa luz segue o ponteiro, com atraso. É a única coisa da
+          página que responde ao mouse em escala de cena.
         */}
-        <div
-          aria-hidden
-          className="absolute -left-40 top-1/4 -z-10 size-[42rem] rounded-full opacity-45 blur-[110px] bg-[radial-gradient(circle,color-mix(in_oklch,var(--qd-primaria)_60%,transparent),transparent_65%)]"
-        />
+        <LuzQueSegue />
+
+        {/*
+          O d20 em tamanho de OBJETO, não de marca-d'água. O site é sobre
+          rolar dado e o dado só existia a 5% num canto. Aqui ele é presença,
+          e gira devagar conforme a página rola.
+        */}
+        <D20MarcaDagua // Roxo, não âmbar: na paleta "luz de mesa" o d20 é SOMBRA — o
+          // objeto que a luz encontra, não a fonte dela. Em âmbar ele
+          // competia com o abajur e a cena virava laranja chapada.
+          className="d20-heroi pointer-events-none absolute -right-24 top-[-16%] -z-10 size-[42rem] text-secondary/30 sm:-right-10 sm:size-[56rem]" />
 
         <Container className="pb-16 pt-32 sm:pb-20 sm:pt-36">
           <div className="max-w-3xl">
@@ -313,9 +320,14 @@ export default async function HomePage({
               e presencial / Quinto Dado": a palavra-chave está no título e a
               marca continua sendo o que o olho pega primeiro.
             */}
-            <h1 className="heroi-entra" style={{ "--heroi-dist": "14px", "--heroi-dur": "620ms" } as React.CSSProperties}>
-              <span className="rotulo-caps block text-foreground/75">{t("hero.eyebrow")}</span>
-              <span className="titulo-display titulo-hero mt-4 block drop-shadow-[0_6px_40px_rgba(11,11,20,0.85)]">
+            <h1>
+              <span
+                className="heroi-entra rotulo-caps block text-foreground/75"
+                style={{ "--heroi-dist": "8px", "--heroi-dur": "480ms" } as React.CSSProperties}
+              >
+                {t("hero.eyebrow")}
+              </span>
+              <span className="heroi-revela titulo-display titulo-hero mt-4 block pb-[0.1em] drop-shadow-[0_6px_40px_rgba(11,11,20,0.85)]">
                 {t("hero.titulo")}
               </span>
             </h1>

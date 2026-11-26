@@ -52,8 +52,8 @@ export function EventoCard({
       >
         {evento.titulo}
       </p>
-      {evento.subtitulo && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{evento.subtitulo}</p>}
-      <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+      {evento.subtitulo && <p className="mt-1 line-clamp-2 text-sm text-foreground/70">{evento.subtitulo}</p>}
+      <div className="mt-3 space-y-1.5 text-sm text-foreground/70">
         {destaque && (
           <p className="flex items-center gap-1.5">
             <Calendar className="size-4 shrink-0 text-primary" aria-hidden />
@@ -65,7 +65,9 @@ export function EventoCard({
           {evento.cidade_uf}
         </p>
       </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+      {/* Sem `mt-auto`: o `justify-end` do CardMidia já leva o bloco
+          inteiro pro pé, e os dois juntos rasgavam o conteúdo em dois. */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         {menorPreco !== null && !encerrado && (
           <Selo>{t("aPartirDe", { preco: formatBRL(menorPreco) })}</Selo>
         )}

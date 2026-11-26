@@ -33,10 +33,15 @@ export function DesktopNav() {
             }`}
           >
             {link.label}
+            {/*
+              O item ativo é marcado por um PONTO de luz, não por régua
+              sublinhada. Sublinhado que cresce com `scale-x` é o hover mais
+              comum que existe, e em gradiente ainda por cima.
+            */}
             <span
               aria-hidden
-              className={`absolute inset-x-2.5 -bottom-px xl:inset-x-3 h-px origin-left scale-x-0 bg-marca transition-transform duration-200 ease-out group-hover:scale-x-100 ${
-                ativo ? "scale-x-100" : ""
+              className={`absolute inset-x-0 -bottom-0.5 mx-auto size-1 rounded-full bg-primary transition-[opacity,transform] duration-200 ease-[--ease-suave] ${
+                ativo ? "scale-100 opacity-100" : "scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-60"
               }`}
             />
           </Link>
