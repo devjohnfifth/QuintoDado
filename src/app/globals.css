@@ -223,17 +223,6 @@ select:focus-visible,
   }
 }
 
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /*
  * Marca: o gradiente azul→roxo vive num lugar só. `bg-marca` pra superfície
  * (botão primário, ícone em destaque), `text-marca` pra texto em gradiente
@@ -251,18 +240,40 @@ select:focus-visible,
 }
 
 /*
- * Revelar ao rolar só com CSS: o conteúdo nasce visível (sem esperar JS nem
- * IntersectionObserver, então nunca pisca em branco). Onde o navegador
- * suporta animação ligada à rolagem, ele sobe suavemente ao entrar na tela;
- * onde não suporta, ou com movimento reduzido, simplesmente aparece.
+ * Revelar ao rolar — ver `src/components/site/revelar-ao-entrar.tsx`.
+ *
+ * Era `animation-timeline: view()`, CSS puro e sem JS. Tinha um defeito que
+ * só aparece usando: linha do tempo de rolagem é REVERSÍVEL, então subindo
+ * a página os elementos sumiam e voltavam a cada passada. Chegada é um
+ * gesto que acontece uma vez.
+ *
+ * O que protege contra "preso invisível" é a dependência do atributo
+ * `data-revelar-pronto`, que só existe depois que o JS armou tudo: sem JS,
+ * ou com erro na hidratação, nada abaixo é aplicado e o conteúdo fica como
+ * veio do servidor — visível.
  */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .revelar {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  [data-revelar-pronto] .revelar,
+  [data-revelar-pronto] .cascata > * {
+    transition:
+      opacity 520ms var(--ease-suave),
+      transform 520ms var(--ease-suave);
+  }
+
+  [data-revelar-pronto] .revelar:not([data-visivel]),
+  [data-revelar-pronto] .cascata > :not([data-visivel]) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  /* O desencontro por coluna faz a fileira entrar da esquerda pra direita
+     em vez de tudo de uma vez. Os passos fecham (60, 50) de propósito:
+     intervalo constante lê como fila, intervalo que diminui lê como onda. */
+  [data-revelar-pronto] .cascata > :nth-child(3n + 2) {
+    transition-delay: 60ms;
+  }
+  [data-revelar-pronto] .cascata > :nth-child(3n) {
+    transition-delay: 110ms;
   }
 }
 
@@ -429,22 +440,15 @@ select:focus-visible,
 /* =====================================================================
  * Movimento ligado à rolagem.
  *
- * Tudo aqui é CSS puro com `animation-timeline`, sem JS e sem
- * IntersectionObserver: o conteúdo sai visível do servidor e quem não
- * tem suporte (ou pediu menos movimento) simplesmente vê a versão
- * parada. Nada nunca fica preso invisível.
+ * O que sobrou aqui é movimento CONTÍNUO, e por isso continua em
+ * `animation-timeline`: o parallax do herói e a barra que encolhe
+ * acompanham a rolagem nos dois sentidos de propósito — subir desfaz,
+ * que é o comportamento certo pra eles.
+ *
+ * A revelação de conteúdo saiu daqui: aquela precisa acontecer uma vez
+ * só, e linha do tempo de rolagem não sabe fazer isso (ver a seção
+ * "Revelar ao rolar" mais acima).
  * ===================================================================== */
-
-@keyframes entra-cascata {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @keyframes parallax-heroi {
   from {
@@ -469,24 +473,6 @@ select:focus-visible,
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    /* Cada filho entra ao alcançar a tela. O desencontro por coluna faz a
-       fileira entrar da esquerda pra direita em vez de tudo de uma vez —
-       `animation-delay` não vale em linha do tempo de rolagem, então o
-       atraso vem de deslocar a faixa. */
-    .cascata > * {
-      animation: entra-cascata linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 38%;
-    }
-    .cascata > :nth-child(3n + 2) {
-      animation-range: entry 6% entry 46%;
-    }
-    .cascata > :nth-child(3n) {
-      animation-range: entry 12% entry 54%;
-    }
-  }
-
   @supports (animation-timeline: scroll()) {
     .parallax-heroi {
       animation: parallax-heroi linear both;
