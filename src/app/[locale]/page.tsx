@@ -184,7 +184,7 @@ function SecaoHome({
     // superfície e o espaço — a seção sobre painel ganha borda porque ali a
     // mudança de fundo precisa de um limite nítido.
     <Reveal
-      className={`relative ${RESPIRO[respiro]} ${
+      className={`revelar-filhos relative ${RESPIRO[respiro]} ${
         fundo ? "textura-grao border-y border-border/50 bg-superficie" : ""
       }`}
     >
@@ -309,7 +309,7 @@ export default async function HomePage({
         <D20MarcaDagua // Roxo, não âmbar: na paleta "luz de mesa" o d20 é SOMBRA — o
           // objeto que a luz encontra, não a fonte dela. Em âmbar ele
           // competia com o abajur e a cena virava laranja chapada.
-          className="d20-heroi pointer-events-none absolute -right-24 top-[-16%] -z-10 size-[42rem] text-secondary/30 sm:-right-10 sm:size-[56rem]" />
+          className="d20-heroi pointer-events-none absolute -right-10 top-[6%] -z-10 size-[22rem] text-secondary/35 sm:right-[6%] sm:size-[30rem]" />
 
         <Container className="pb-16 pt-32 sm:pb-20 sm:pt-36">
           <div className="max-w-3xl">
@@ -432,7 +432,7 @@ export default async function HomePage({
           respiro="amplo"
         >
           {noticias.length <= 3 ? (
-            <GradeAdaptavel itens={noticias} chave={(n) => n.chave} render={renderNoticia} />
+            <GradeAdaptavel itens={noticias} chave={(n) => n.chave} render={renderNoticia} className="grade-deslocada" />
           ) : (
             <>
               {/* O item mais novo abre a seção em destaque, largo; o resto
@@ -485,31 +485,43 @@ export default async function HomePage({
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
       <Reveal className="relative py-20 sm:py-28">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-            <h2 className="titulo-display titulo-secao">{t("faq.titulo")}</h2>
-            <div className="relative overflow-hidden rounded-2xl painel">
-              <D20MarcaDagua className="pointer-events-none absolute -right-14 -top-14 size-64 text-foreground/[0.035]" />
-              <div className="relative divide-y divide-border/60">
-                {perguntasFaq.map((item, i) => (
-                  <details key={item.pergunta} className="group px-5 py-4">
-                    <summary className="flex cursor-pointer list-none items-center gap-3 font-medium marker:content-none">
-                      {/* O número vira face de dado — o mesmo tratamento das
-                          faixas da tabela aleatória. */}
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-primary/50 bg-primary/10 font-heading text-xs font-bold tabular-nums text-primary">
-                        {i + 1}
-                      </span>
-                      <span className="flex-1">{item.pergunta}</span>
-                      <ChevronDown
-                        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
-                        aria-hidden
-                      />
-                    </summary>
-                    <p className="mt-2 pl-10 text-sm text-muted-foreground motion-safe:animate-[reveal-up_0.25s_ease-out]">
-                      {item.resposta}
-                    </p>
-                  </details>
-                ))}
-              </div>
+          {/*
+            O FAQ era um painel com borda e um acordeão de linhas iguais
+            dentro — a forma mais genérica que existe pra isso. Virou lista
+            editorial: o título fica fixo na coluna da esquerda enquanto as
+            perguntas passam, e cada pergunta é um número grande com uma
+            régua, sem caixa em volta. A caixa não estava dizendo nada.
+          */}
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr] lg:gap-20">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2 className="titulo-display titulo-secao">{t("faq.titulo")}</h2>
+            </div>
+
+            <div>
+              {perguntasFaq.map((item, i) => (
+                <details
+                  key={item.pergunta}
+                  className="group border-t border-border/60 py-5 last:border-b"
+                >
+                  <summary className="flex cursor-pointer list-none items-start gap-5 marker:content-none">
+                    {/* Número grande em tabular, não selo redondo: dá a
+                        cara de índice de revista e some com o "chip". */}
+                    <span className="titulo-display mt-0.5 w-9 shrink-0 text-xl tabular-nums text-muted-foreground transition-colors duration-200 ease-[--ease-suave] group-open:text-primary">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="flex-1 font-heading text-lg font-bold leading-snug transition-colors duration-200 ease-[--ease-suave] group-hover:text-primary group-open:text-primary">
+                      {item.pergunta}
+                    </span>
+                    <ChevronDown
+                      className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-[--ease-suave] group-open:rotate-180 group-open:text-primary"
+                      aria-hidden
+                    />
+                  </summary>
+                  <p className="mt-3 max-w-[62ch] pl-14 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)]">
+                    {item.resposta}
+                  </p>
+                </details>
+              ))}
             </div>
           </div>
         </Container>
@@ -542,8 +554,19 @@ export default async function HomePage({
       */}
       <Reveal className="relative pb-24 pt-16 sm:pb-32 sm:pt-20">
         <Container>
-          <div className="brilho-marca textura-grao relative overflow-hidden rounded-3xl border border-primary/25 px-6 py-12 shadow-[0_0_80px_-24px_color-mix(in_oklch,var(--qd-secundaria)_70%,transparent)] sm:px-10 sm:py-14 lg:px-14">
-            <D20MarcaDagua className="pointer-events-none absolute -right-24 -top-24 size-[30rem] text-foreground/[0.05]" />
+          <div className="textura-grao relative overflow-hidden rounded-3xl border border-primary/20 bg-superficie px-6 py-12 shadow-[0_0_80px_-28px_color-mix(in_oklch,var(--qd-primaria)_55%,transparent)] sm:px-10 sm:py-14 lg:px-14">
+            <D20MarcaDagua className="pointer-events-none absolute -right-24 -top-24 size-[30rem] text-secondary/[0.07]" />
+
+            {/*
+              A varredura: uma faixa de luz atravessa o painel quando ele
+              entra na tela. É o alvo de conversão da página e acontece uma
+              vez por visita, no fim da rolagem — a frequência exata em que
+              um momento de deleite cabe sem virar tique.
+            */}
+            <span
+              aria-hidden
+              className="varredura pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,transparent_38%,color-mix(in_oklch,var(--qd-primaria)_26%,transparent)_50%,transparent_62%)]"
+            />
 
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.6fr_auto] lg:gap-16">
               <div className="max-w-2xl">

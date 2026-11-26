@@ -290,6 +290,66 @@ select:focus-visible,
     opacity: 0;
     transform: translateY(14px);
   }
+
+  /*
+   * Seção que contém grade NÃO desbota como bloco: quem entra são os
+   * cards, um a um. O bloco inteiro aparecendo E os filhos aparecendo
+   * dentro dele são duas camadas de entrada no mesmo container, que é
+   * justamente o que a regra "uma entrada por container" proíbe. Aqui a
+   * entrada desce um nível em vez de acumular.
+   *
+   * O card não faz fade: ele é DESCOBERTO de baixo pra cima com
+   * `clip-path`, o mesmo gesto do nome no herói. Repetir um gesto é
+   * metade do que faz um site parecer dirigido.
+   */
+  .revelar-filhos[data-revelar] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .revelar-filhos[data-revelar] .cascata > *,
+  .revelar-filhos[data-revelar] .sangria-alinhada > * {
+    transition:
+      opacity 420ms var(--ease-suave),
+      clip-path 700ms var(--ease-firme),
+      transform 560ms var(--ease-suave);
+  }
+
+  .revelar-filhos[data-revelar="escondido"] .cascata > *,
+  .revelar-filhos[data-revelar="escondido"] .sangria-alinhada > * {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(12px);
+  }
+
+  /* Passos que FECHAM (80, 60, 45): intervalo constante lê como fila,
+     intervalo que diminui lê como onda. */
+  .revelar-filhos[data-revelar] .cascata > :nth-child(2),
+  .revelar-filhos[data-revelar] .sangria-alinhada > :nth-child(2) {
+    transition-delay: 80ms;
+  }
+  .revelar-filhos[data-revelar] .cascata > :nth-child(3),
+  .revelar-filhos[data-revelar] .sangria-alinhada > :nth-child(3) {
+    transition-delay: 140ms;
+  }
+  .revelar-filhos[data-revelar] .cascata > :nth-child(n + 4),
+  .revelar-filhos[data-revelar] .sangria-alinhada > :nth-child(n + 4) {
+    transition-delay: 185ms;
+  }
+}
+
+/*
+ * Grade deslocada: a coluna do meio desce. Grade perfeitamente alinhada é
+ * o que faz uma listagem parecer planilha — meia altura de desencontro já
+ * tira a régua sem atrapalhar a leitura.
+ *
+ * É `margin`, e não `transform`, de propósito: transform aqui brigaria
+ * com o da entrada do card.
+ */
+@media (min-width: 1024px) {
+  .grade-deslocada > :nth-child(3n + 2) {
+    margin-top: 2.5rem;
+  }
 }
 
 /* =====================================================================
@@ -592,6 +652,51 @@ select:focus-visible,
 }
 
 /* =====================================================================
+ * Varredura de luz — o fechamento da home.
+ *
+ * O bloco da comunidade é o alvo de conversão da página e acontece UMA
+ * vez por visita, no fim da rolagem. É exatamente a frequência em que o
+ * "delight" cabe: raro, deliberado, e ninguém vê cem vezes por dia.
+ *
+ * Uma faixa de luz atravessa o painel da esquerda pra direita quando ele
+ * entra. `clip-path` faz isso sem elemento extra se movendo, e o
+ * `--ease-firme` dá a aceleração no meio que faz parecer um feixe
+ * passando, não um retângulo deslizando.
+ * ===================================================================== */
+@keyframes varre-luz {
+  from {
+    clip-path: inset(0 100% 0 -30%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 -30% 0 100%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .revelar[data-revelar="visivel"] .varredura {
+    animation: varre-luz 1400ms var(--ease-firme) 220ms both;
+  }
+}
+
+/* A resposta do FAQ abrindo. O keyframe antigo (`reveal-up`) foi removido
+   junto com a revelação por rolagem e isto ficou apontando pra nada. */
+@keyframes resposta-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =====================================================================
  * O d20 do herói: o objeto da marca, em tamanho de objeto.
  *
  * O site é sobre rolar dado e o d20 só existia como marca-d'água de 5% no
@@ -600,12 +705,18 @@ select:focus-visible,
  * pra isso: é movimento CONTÍNUO, ligado à posição, e desfazer ao subir é
  * o comportamento esperado.
  * ===================================================================== */
+/*
+ * 36° de giro num objeto de 56rem é deslocamento quase imperceptível na
+ * borda: o olho precisa de ângulo, não de tamanho. Agora o dado é menor e
+ * gira muito mais — e sobe um pouco, pra sair de cena em vez de só rodar
+ * parado.
+ */
 @keyframes d20-gira {
   from {
-    transform: rotate(-10deg) scale(1);
+    transform: rotate(-24deg) translateY(4%) scale(1);
   }
   to {
-    transform: rotate(26deg) scale(1.1);
+    transform: rotate(68deg) translateY(-14%) scale(0.92);
   }
 }
 

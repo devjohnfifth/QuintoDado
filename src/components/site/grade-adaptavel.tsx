@@ -23,6 +23,7 @@ export function GradeAdaptavel<T>({
   render,
   colunas = "sm:grid-cols-2 lg:grid-cols-3",
   variante = "cards",
+  className,
 }: {
   itens: T[];
   chave: (item: T) => string;
@@ -30,6 +31,8 @@ export function GradeAdaptavel<T>({
   render: (item: T, destaque: boolean) => ReactNode;
   colunas?: string;
   variante?: "cards" | "lista";
+  /** Extras na grade — ex.: `grade-deslocada`, que desce a coluna do meio. */
+  className?: string;
 }) {
   if (variante === "lista") {
     /*
@@ -61,7 +64,7 @@ export function GradeAdaptavel<T>({
   const poucos = itens.length === 2 || tres;
 
   return (
-    <ul className={`cascata grid gap-4 ${poucos ? "sm:grid-cols-2" : colunas}`}>
+    <ul className={`cascata grid gap-4 ${poucos ? "sm:grid-cols-2" : colunas} ${className ?? ""}`}>
       {itens.map((item, i) => {
         // No trio, o terceiro atravessa as duas colunas e entra em modo
         // destaque (capa à esquerda, texto à direita).
