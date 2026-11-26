@@ -90,8 +90,15 @@
    * `ease-in` não entra aqui de propósito: ele começa devagar justamente
    * quando a pessoa está olhando, e em interface isso lê como travada.
    * ------------------------------------------------------------------- */
-  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-entra-sai: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Desacelera no fim (o `ease-out` do CSS, só que com força). É a curva
+     padrão: entrada, saída, hover, quase tudo. O nome diz o FORMATO da
+     curva, não onde usar — `--ease-saida` sugeria "use na saída" e era
+     justamente o contrário. */
+  --ease-suave: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Acelera e desacelera. Pra coisa que se move de um ponto a outro na
+     tela, não pra coisa que entra ou sai. */
+  --ease-firme: cubic-bezier(0.77, 0, 0.175, 1);
+  /* A curva de gaveta do iOS. */
   --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Durações por tipo de elemento. A regra é: quanto mais vezes por dia a
@@ -309,11 +316,17 @@ select:focus-visible,
 }
 
 /** Elevação no hover: sobe, ganha sombra e um fio de luz da marca. */
+/*
+ * Hover de card. Era 300ms: card é visto dezenas de vezes por sessão, e
+ * pela regra de frequência isso é exatamente o que deve encurtar — 300ms
+ * num elemento que a pessoa varre com o mouse lê como atraso, não como
+ * elegância. A curva agora vem do token em vez de um cubic-bezier solto.
+ */
 @utility elevar {
   transition:
-    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 300ms ease;
+    transform 200ms var(--ease-suave),
+    box-shadow 200ms var(--ease-suave),
+    border-color 200ms ease;
 }
 @utility elevar-hover {
   transform: translateY(-2px);
@@ -582,7 +595,7 @@ select:focus-visible,
 
 @media (prefers-reduced-motion: no-preference) {
   .heroi-entra {
-    animation: heroi-entra var(--heroi-dur, 560ms) var(--ease-saida) both;
+    animation: heroi-entra var(--heroi-dur, 560ms) var(--ease-suave) both;
     animation-delay: var(--heroi-atraso, 0ms);
   }
 }

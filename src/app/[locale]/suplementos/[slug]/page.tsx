@@ -160,7 +160,7 @@ export default async function SuplementoPage({
           </div>
 
           <h1 className="titulo-display titulo-pagina mt-4">{s.titulo}</h1>
-          <p className="mt-4 max-w-3xl text-lg text-foreground/80">{s.resumo}</p>
+          <p className="mt-4 max-w-[60ch] text-lg text-foreground/80">{s.resumo}</p>
         </Container>
       </section>
 
@@ -186,7 +186,7 @@ export default async function SuplementoPage({
 
       {tabelas.length > 0 && (
         <section className="mt-10">
-          <h2 className="titulo-display text-3xl">{t("tabelasTitulo")}</h2>
+          <h2 className="titulo-display titulo-secao">{t("tabelasTitulo")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("tabelasSubtitulo")}</p>
           <div className="mt-5">
             <TabelasAleatorias tabelas={tabelas} />
@@ -196,7 +196,7 @@ export default async function SuplementoPage({
 
       {arquivos.length > 0 && (
         <section className="mt-10">
-          <h2 className="titulo-display text-3xl">{t("arquivosTitulo")}</h2>
+          <h2 className="titulo-display titulo-secao">{t("arquivosTitulo")}</h2>
           <ul className="mt-4 divide-y divide-border/60 rounded-2xl border border-border bg-card/60">
             {arquivos.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
@@ -247,7 +247,7 @@ export default async function SuplementoPage({
 
       {relacionados.length > 0 && (
         <section className="mt-14 border-t border-border/60 pt-10">
-          <h2 className="titulo-display text-3xl">{t("maisSuplementos")}</h2>
+          <h2 className="titulo-display titulo-secao">{t("maisSuplementos")}</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {relacionados.map((r) => (
               <li key={r.slug}>

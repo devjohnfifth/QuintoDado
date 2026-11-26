@@ -346,11 +346,11 @@ export default async function HomePage({
                   botão concorrente. */}
               <Link
                 href="/mesas"
-                className="group inline-flex items-center justify-center gap-2 px-1 py-3 text-base font-medium text-foreground/80 transition-colors duration-[--dur-toque] ease-[--ease-saida] hover:text-foreground sm:px-3"
+                className="group inline-flex items-center justify-center gap-2 px-1 py-3 text-base font-medium text-foreground/80 transition-colors duration-[--dur-toque] ease-[--ease-suave] hover:text-foreground sm:px-3"
               >
                 {t("hero.ctaMesas")}
                 <ArrowRight
-                  className="size-4 transition-transform duration-[--dur-toque] ease-[--ease-saida] group-hover:translate-x-0.5"
+                  className="size-4 transition-transform duration-[--dur-toque] ease-[--ease-suave] group-hover:translate-x-0.5"
                   aria-hidden
                 />
               </Link>

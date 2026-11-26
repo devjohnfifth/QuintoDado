@@ -13,10 +13,21 @@ import remarkBreaks from "remark-breaks";
  * `remark-breaks` está aqui pelas sinopses antigas: elas foram escritas como
  * texto puro com quebras de linha reais, e Markdown padrão juntaria essas
  * linhas num parágrafo só.
+ *
+ * A largura da linha é travada aqui, e não em cada página que usa isto.
+ * Quando o Container do site foi alargado, estes parágrafos passaram a
+ * esticar pela caixa inteira — 151 caracteres por linha numa tela de
+ * 1600px, contra os ~65 que o olho consegue acompanhar sem perder a volta.
+ * O texto corrido é o único conteúdo do site que precisa desse limite;
+ * grade de card e tabela usam a largura toda.
+ *
+ * `ch` e não `rem` de propósito: a unidade é a largura do "0" da fonte em
+ * uso, então o limite acompanha o tamanho de texto que a pessoa escolheu
+ * no navegador em vez de ficar preso a um pixel fixo.
  */
 export function DescricaoMarkdown({ texto }: { texto: string }) {
   return (
-    <div className="text-muted-foreground">
+    <div className="max-w-[68ch] text-muted-foreground">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkBreaks]}
         components={{
