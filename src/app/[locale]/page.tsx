@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BookOpen, Dices, MessageCircle, ArrowRight, ChevronDown } from "lucide-react";
+import { BookOpen, Check, Dices, MessageCircle, ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { SITE_LINKS } from "@/lib/site-links";
 import { Reveal } from "@/components/site/reveal";
@@ -23,6 +23,7 @@ import { jsonLdSeguro } from "@/lib/json-ld";
 import mestreQuintao from "@/assets/brand/mestre-quintao.webp";
 import grupoJogandoRpg from "@/assets/brand/grupo-jogando-rpg.jpg";
 import { DadoQueSegue } from "@/components/site/dado-que-segue";
+import { TrilhaSangrada } from "@/components/site/trilha-sangrada";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const jsonLd = {
@@ -270,7 +271,7 @@ export default async function HomePage({
         mora numa coluna à esquerda e a foto fica com o resto da tela de
         verdade, em vez de morrer atrás de um degradê radial.
       */}
-      <section className="textura-grao relative isolate flex min-h-[86svh] items-end overflow-hidden">
+      <section className="textura-grao relative isolate flex min-h-[52svh] items-end overflow-hidden">
         {/*
           A foto passou de 60% pra inteira. Quem segura o contraste agora é um
           degradê DIRECIONAL: pesado à esquerda, onde mora o texto, e aberto à
@@ -308,7 +309,7 @@ export default async function HomePage({
         */}
         <DadoQueSegue className="-right-10 top-[6%] -z-10 size-[22rem] sm:right-[6%] sm:size-[30rem]" />
 
-        <Container className="pb-16 pt-32 sm:pb-20 sm:pt-36">
+        <Container className="pb-10 pt-20 sm:pb-12 sm:pt-24">
           <div className="max-w-3xl">
             {/*
               O eyebrow entrou PRA DENTRO do h1. Antes o h1 era só "Quinto
@@ -330,14 +331,14 @@ export default async function HomePage({
             </h1>
 
             <p
-              className="heroi-entra mt-6 max-w-xl text-lg text-foreground/80 sm:text-xl"
+              className="heroi-entra mt-4 max-w-xl text-foreground/80 sm:text-lg"
               style={{ "--heroi-atraso": "90ms", "--heroi-dist": "10px" } as React.CSSProperties}
             >
               {t("hero.subtitulo")}
             </p>
 
             <div
-              className="heroi-entra mt-8 flex flex-col gap-3 sm:flex-row"
+              className="heroi-entra mt-6 flex flex-col gap-3 sm:flex-row"
               style={{ "--heroi-atraso": "160ms", "--heroi-dist": "8px" } as React.CSSProperties}
             >
               <a
@@ -369,8 +370,10 @@ export default async function HomePage({
                 sozinhos. `items-stretch` + altura cheia nas células resolve o
                 desalinho do celular, onde "suplementos gratuitos" quebra em
                 duas linhas e as outras duas ficavam curtas. */}
+            {/* Linha, não caixa. A caixa com borda e divisórias custava
+                ~130px de altura do herói pra dizer três números. */}
             <ul
-              className="heroi-entra mt-12 grid max-w-lg grid-cols-3 items-stretch divide-x divide-border/40 overflow-hidden rounded-2xl border border-border/50 bg-background/40 backdrop-blur-md"
+              className="heroi-entra mt-7 flex max-w-lg flex-wrap items-center gap-x-7 gap-y-2"
               style={{ "--heroi-atraso": "220ms", "--heroi-dist": "8px" } as React.CSSProperties}
             >
             {[
@@ -391,15 +394,14 @@ export default async function HomePage({
               <li key={i}>
                 <Link
                   href={stat.href}
-                  className="group flex h-full flex-col items-center gap-0.5 px-2 py-4 transition-colors hover:bg-foreground/5"
+                  className="group flex items-baseline gap-2 transition-colors duration-200 ease-[--ease-suave] hover:text-foreground"
                 >
-                  <stat.Icone className="size-4 text-primary transition-transform duration-300 group-hover:scale-110" aria-hidden />
-                  <span className="titulo-display mt-1 text-3xl text-primary sm:text-4xl">
+                  <span className="titulo-display text-2xl text-primary sm:text-3xl">
                     <NumeroAnimado valor={stat.n} />
                   </span>
                   {/* O rótulo já traz o número por causa do plural; aqui só
                       interessa a palavra, então o número sai do texto. */}
-                  <span className="text-xs leading-tight text-muted-foreground">
+                  <span className="text-sm text-muted-foreground transition-colors duration-200 ease-[--ease-suave] group-hover:text-foreground">
                     {stat.rotulo.replace(/^\d+\s*/, "")}
                   </span>
                 </Link>
@@ -429,7 +431,7 @@ export default async function HomePage({
           respiro="amplo"
         >
           {noticias.length <= 3 ? (
-            <GradeAdaptavel itens={noticias} chave={(n) => n.chave} render={renderNoticia} className="grade-deslocada" />
+            <GradeAdaptavel itens={noticias} chave={(n) => n.chave} render={renderNoticia} />
           ) : (
             <>
               {/* O item mais novo abre a seção em destaque, largo; o resto
@@ -453,13 +455,13 @@ export default async function HomePage({
           respiro="justo"
           sangra
         >
-          <ul className="sangria-alinhada trilha-sem-barra flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2">
+          <TrilhaSangrada>
             {suplementos.map((s) => (
               <li key={s.slug} className="w-[17rem] shrink-0 snap-start sm:w-[20rem]">
                 <SuplementoCard suplemento={s} />
               </li>
             ))}
-          </ul>
+          </TrilhaSangrada>
         </SecaoHome>
       )}
 
@@ -480,8 +482,12 @@ export default async function HomePage({
       )}
 
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
-      <Reveal className="relative py-20 sm:py-28">
-        <Container>
+      <Reveal className="textura-grao relative border-y border-border/50 bg-superficie py-20 sm:py-28">
+        {/* O d20 vazando pela borda marca o bloco antes de qualquer texto —
+            era isto que faltava: rolando, o FAQ começava sem aviso nenhum,
+            no mesmo preto da seção anterior. */}
+        <D20MarcaDagua className="pointer-events-none absolute -left-24 top-1/2 size-[26rem] -translate-y-1/2 text-secondary/[0.06]" />
+        <Container className="relative">
           {/*
             O FAQ era um painel com borda e um acordeão de linhas iguais
             dentro — a forma mais genérica que existe pra isso. Virou lista
@@ -491,7 +497,9 @@ export default async function HomePage({
           */}
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <h2 className="titulo-display titulo-secao">{t("faq.titulo")}</h2>
+              <p className="rotulo-caps text-primary">{t("faq.rotulo")}</p>
+              <h2 className="titulo-display titulo-secao mt-3">{t("faq.titulo")}</h2>
+              <p className="mt-4 max-w-xs text-muted-foreground">{t("faq.subtitulo")}</p>
             </div>
 
             <div>
@@ -565,7 +573,7 @@ export default async function HomePage({
               className="varredura pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,transparent_38%,color-mix(in_oklch,var(--qd-primaria)_26%,transparent)_50%,transparent_62%)]"
             />
 
-            <div className="relative grid items-center gap-8 lg:grid-cols-[1.6fr_auto] lg:gap-16">
+            <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_auto] lg:gap-16">
               <div className="max-w-2xl">
                 <p className="rotulo-caps flex items-center gap-2 text-primary">
                   <MessageCircle className="size-4" aria-hidden />
@@ -573,17 +581,32 @@ export default async function HomePage({
                 </p>
                 <h2 className="titulo-display titulo-secao mt-3">{t("comunidade.titulo")}</h2>
                 <p className="mt-4 max-w-xl text-lg text-foreground/80">{t("comunidade.corpo")}</p>
+
+                {/* O que a pessoa GANHA, em três linhas curtas. Antes o
+                    bloco pedia a entrada sem dizer o que tem lá dentro —
+                    e "entre no grupo" sozinho é um pedido, não uma oferta. */}
+                <ul className="mt-6 grid gap-x-8 gap-y-2.5 text-sm text-foreground/75 sm:grid-cols-2">
+                  {["vagaPrimeiro", "materialAntes", "gentePerto"].map((chave) => (
+                    <li key={chave} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      {t(`comunidade.${chave}`)}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <a
-                href={SITE_LINKS.whatsappComunidade}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "marca", size: "lg", className: "w-full shrink-0 lg:w-auto" })}
-              >
-                <MessageCircle className="size-4" aria-hidden />
-                {t("comunidade.cta")}
-              </a>
+              <div className="flex w-full shrink-0 flex-col items-start gap-3 lg:w-auto lg:items-center">
+                <a
+                  href={SITE_LINKS.whatsappComunidade}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: "marca", size: "lg", className: "w-full lg:w-auto" })}
+                >
+                  <MessageCircle className="size-4" aria-hidden />
+                  {t("comunidade.cta")}
+                </a>
+                <p className="text-xs text-muted-foreground lg:text-center">{t("comunidade.semCusto")}</p>
+              </div>
             </div>
           </div>
         </Container>

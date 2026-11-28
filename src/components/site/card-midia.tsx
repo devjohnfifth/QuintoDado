@@ -125,11 +125,15 @@ export function CardMidia({
     <Link
       href={href}
       className={`group fio-aceso relative flex h-full overflow-hidden rounded-2xl bg-superficie ${
-        destaque ? "min-h-72 flex-col sm:flex-row sm:items-stretch" : "min-h-[22rem] flex-col"
+        // Mesma altura mínima nos dois: o destaque em 26rem contra 22rem
+        // dos vizinhos desalinhava a fileira e abria buraco na grade.
+        "min-h-[22rem] flex-col"
       } ${className ?? ""}`}
     >
-      {/* A arte é o card, não um bloco dentro dele. */}
-      <div className={`absolute inset-0 ${destaque ? "sm:relative sm:w-1/2 sm:shrink-0" : ""}`}>
+      {/* A arte é o card, não um bloco dentro dele — inclusive no destaque.
+          Ali ela ocupava só metade e a outra metade ficava escura e vazia:
+          ao lado dos cards sangrados, lia como buraco no layout. */}
+      <div className="absolute inset-0">
         {imagem ? (
           <Image
             src={imagem}
@@ -141,13 +145,17 @@ export function CardMidia({
         ) : (
           <FundoSemImagem icone={iconeSemImagem} chave={href} trama={tramaSemImagem} />
         )}
-        {/* Véu só na base: escurecer a arte inteira pra "garantir" leitura
-            devolve o card chapado que a gente acabou de tirar. */}
+        {/* Véu só onde o texto deita: escurecer a arte inteira pra
+            "garantir" leitura devolve o card chapado que a gente acabou de
+            tirar. No destaque o texto fica à esquerda, então o véu vem da
+            esquerda. */}
         <div
           aria-hidden
-          className={`absolute inset-0 bg-gradient-to-t from-[var(--qd-fundo)] via-[color-mix(in_oklch,var(--qd-fundo)_72%,transparent)] to-transparent ${
-            destaque ? "sm:hidden" : ""
-          }`}
+          className={
+            destaque
+              ? "absolute inset-0 bg-gradient-to-r from-[var(--qd-fundo)] via-[color-mix(in_oklch,var(--qd-fundo)_78%,transparent)] to-transparent"
+              : "absolute inset-0 bg-gradient-to-t from-[var(--qd-fundo)] via-[color-mix(in_oklch,var(--qd-fundo)_72%,transparent)] to-transparent"
+          }
         />
         <BrilhoCursor cor="var(--qd-primaria)" />
       </div>
@@ -158,7 +166,7 @@ export function CardMidia({
 
       <div
         className={`relative z-10 flex flex-1 flex-col justify-end ${
-          destaque ? "p-6 sm:p-7" : "p-5"
+          destaque ? "p-6 sm:max-w-[58%] sm:p-8" : "p-5"
         }`}
       >
         {children}

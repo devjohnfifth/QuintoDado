@@ -120,6 +120,8 @@
       "verTodas": "Ver todas as mesas"
     },
     "faq": {
+      "rotulo": "Dúvidas",
+      "subtitulo": "O que mais me perguntam antes de sentar na mesa.",
       "titulo": "Perguntas frequentes",
       "perguntas": [
         {
@@ -164,6 +166,10 @@
     },
     "comunidade": {
       "rotulo": "Comunidade",
+      "vagaPrimeiro": "Vaga nova avisada lá antes de entrar no site",
+      "materialAntes": "Tabela e mapa soltos antes de virar suplemento",
+      "gentePerto": "Gente da sua cidade pra montar mesa presencial",
+      "semCusto": "Grátis, e dá pra sair quando quiser.",
       "titulo": "A comunidade do Quinto Dado",
       "corpo": "Um grupo no WhatsApp onde eu aviso das mesas novas, solto material antes e a galera combina jogo — de mesa e de tela.",
       "cta": "Entrar no grupo"
