@@ -22,7 +22,7 @@ import { listarSuplementos } from "@/lib/suplementos/publico";
 import { jsonLdSeguro } from "@/lib/json-ld";
 import mestreQuintao from "@/assets/brand/mestre-quintao.webp";
 import grupoJogandoRpg from "@/assets/brand/grupo-jogando-rpg.jpg";
-import { LuzQueSegue } from "@/components/site/luz-que-segue";
+import { DadoQueSegue } from "@/components/site/dado-que-segue";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const jsonLd = {
@@ -295,21 +295,18 @@ export default async function HomePage({
           className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-background via-background/70 to-transparent"
         />
         {/*
-          O gradiente da marca vira LUZ atrás do título, não tinta dentro
-          dele — e essa luz segue o ponteiro, com atraso. É a única coisa da
-          página que responde ao mouse em escala de cena.
-        */}
-        <LuzQueSegue />
+          Um dado só, e ele se mexe.
 
-        {/*
-          O d20 em tamanho de OBJETO, não de marca-d'água. O site é sobre
-          rolar dado e o dado só existia a 5% num canto. Aqui ele é presença,
-          e gira devagar conforme a página rola.
+          Eram dois: um d20 grande de cenário no canto e outro, menor,
+          seguindo o ponteiro. Dois do mesmo objeto na mesma tela é ruído —
+          o olho não sabe qual é o assunto. Agora o de cenário É o que
+          persegue: ele encolhe e vai pro cursor quando o mouse entra no
+          herói, e volta sozinho pro lugar e pro tamanho ao sair.
+
+          Roxo e não âmbar porque, na paleta "luz de mesa", o dado é SOMBRA
+          — o objeto que a luz encontra, não a fonte dela.
         */}
-        <D20MarcaDagua // Roxo, não âmbar: na paleta "luz de mesa" o d20 é SOMBRA — o
-          // objeto que a luz encontra, não a fonte dela. Em âmbar ele
-          // competia com o abajur e a cena virava laranja chapada.
-          className="d20-heroi pointer-events-none absolute -right-10 top-[6%] -z-10 size-[22rem] text-secondary/35 sm:right-[6%] sm:size-[30rem]" />
+        <DadoQueSegue className="-right-10 top-[6%] -z-10 size-[22rem] sm:right-[6%] sm:size-[30rem]" />
 
         <Container className="pb-16 pt-32 sm:pb-20 sm:pt-36">
           <div className="max-w-3xl">

@@ -697,62 +697,6 @@ select:focus-visible,
 }
 
 /* =====================================================================
- * O d20 do herói: o objeto da marca, em tamanho de objeto.
- *
- * O site é sobre rolar dado e o d20 só existia como marca-d'água de 5% no
- * canto. Aqui ele é presença — grande, atrás do texto, girando devagar
- * conforme a página rola. `animation-timeline: scroll()` é o lugar certo
- * pra isso: é movimento CONTÍNUO, ligado à posição, e desfazer ao subir é
- * o comportamento esperado.
- * ===================================================================== */
-/*
- * 36° de giro num objeto de 56rem é deslocamento quase imperceptível na
- * borda: o olho precisa de ângulo, não de tamanho. Agora o dado é menor e
- * gira muito mais — e sobe um pouco, pra sair de cena em vez de só rodar
- * parado.
- */
-@keyframes d20-gira {
-  from {
-    transform: rotate(-24deg) translateY(4%) scale(1);
-  }
-  to {
-    transform: rotate(68deg) translateY(-14%) scale(0.92);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .d20-heroi {
-      animation: d20-gira linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-  }
-}
-
-/* =====================================================================
- * Luz que segue o ponteiro.
- *
- * O gradiente da marca deixou de ser tinta no título e virou luz na cena;
- * aqui ela passa a responder ao mouse. É decoração pura — e decoração é
- * exatamente onde amortecimento vale a pena, porque seguir o cursor 1:1 lê
- * como artificial. O componente interpola a posição quadro a quadro.
- *
- * Sem ponteiro fino (celular) as variáveis nunca mudam e o brilho fica
- * parado no centro, que é o enquadramento pensado.
- * ===================================================================== */
-@utility luz-ponteiro {
-  /* Abajur, não holofote: o raio é menor e a queda é curta, então a luz
-     tem BORDA — foco que some devagar vira névoa laranja e come a foto. */
-  background-image: radial-gradient(
-    26rem 26rem at var(--luz-x, 24%) var(--luz-y, 42%),
-    color-mix(in oklch, var(--qd-primaria) 34%, transparent),
-    color-mix(in oklch, var(--qd-brasa) 14%, transparent) 40%,
-    transparent 62%
-  );
-}
-
-/* =====================================================================
  * Entrada do herói.
  *
  * Não é "tudo aparece junto" nem "cada filho com o mesmo atraso" — atraso
