@@ -124,7 +124,13 @@ export function CardMidia({
   return (
     <Link
       href={href}
-      className={`group fio-aceso relative flex h-full overflow-hidden rounded-2xl bg-superficie ${
+      // `isolate` não é enfeite: sem ele o card é `relative` com z-index
+      // auto, que NÃO cria contexto de empilhamento — então o `z-10` do
+      // bloco de texto aqui dentro escapava e pintava por cima de tudo que
+      // estivesse fora do card. Foi assim que as setas do carrossel
+      // pararam de receber clique: quem estava no ponto era o texto do
+      // card atrás delas.
+      className={`group fio-aceso relative isolate flex h-full overflow-hidden rounded-2xl bg-superficie ${
         // Mesma altura mínima nos dois: o destaque em 26rem contra 22rem
         // dos vizinhos desalinhava a fileira e abria buraco na grade.
         "min-h-[22rem] flex-col"

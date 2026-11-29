@@ -69,7 +69,11 @@ export function TrilhaSangrada({ children }: { children: ReactNode }) {
       </ul>
 
       {/* Sobre a trilha, sem roubar o clique dos cards. */}
-      <div className="pointer-events-none absolute inset-y-0 right-4 hidden items-center gap-2 sm:flex lg:right-12 xl:right-16">
+      {/* `z-20` acima do conteúdo dos cards. O `isolate` no card já conteria
+          o z-index interno dele, mas controle de navegação que às vezes não
+          recebe clique é o tipo de bug que volta — então aqui a camada é
+          explícita. */}
+      <div className="pointer-events-none absolute inset-y-0 right-4 z-20 hidden items-center gap-2 sm:flex lg:right-12 xl:right-16">
         <button
           type="button"
           aria-label={t("anterior")}
