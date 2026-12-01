@@ -80,9 +80,11 @@ export async function SiteHeader() {
             priority
             className="h-8 w-8 rounded-md transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3"
           />
-          <span className="text-marca">
-            Quinto Dado
-          </span>
+          {/* Branco, não gradiente. O botão "Entrar" ao lado é âmbar sólido
+              — a ação da barra. Dois âmbares lado a lado e nenhum lidera;
+              o monograma em branco deixa a hierarquia óbvia. O gradiente
+              recortado continua no rodapé, onde não disputa com nada. */}
+          <span className="text-foreground">Quinto Dado</span>
         </Link>
 
         <DesktopNav />

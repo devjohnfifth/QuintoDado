@@ -41,7 +41,7 @@ export default async function AdminSuplementosPage({ searchParams }: { searchPar
         <h1 className="titulo-display titulo-secao">Suplementos</h1>
         <Link
           href="/admin/suplementos/novo"
-          className="rounded-full bg-marca px-4 py-2 text-sm font-medium text-white"
+          className="rounded-full bg-marca px-4 py-2 text-sm font-medium"
         >
           + Novo suplemento
         </Link>

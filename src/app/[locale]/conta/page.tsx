@@ -384,7 +384,7 @@ export default async function ContaPage({
                 const tipo = ingresso.evento_ingresso_tipos as unknown as { nome: string } | null;
                 return (
                   <li key={ingresso.id} className="relative flex overflow-hidden rounded-2xl painel-alto">
-                    <span aria-hidden className="flex w-14 shrink-0 items-center justify-center bg-marca text-white">
+                    <span aria-hidden className="flex w-14 shrink-0 items-center justify-center bg-marca">
                       <Ticket className="size-5" aria-hidden />
                     </span>
                     <span aria-hidden className="my-3 border-l-2 border-dashed border-foreground/25" />

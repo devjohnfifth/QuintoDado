@@ -479,7 +479,7 @@ export default async function EventoDetalhePage({
                           className="size-11 shrink-0 rounded-full object-cover"
                         />
                       ) : (
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-marca text-sm font-bold text-white">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-marca text-sm font-bold">
                           {m.nome_exibicao.charAt(0).toUpperCase()}
                         </span>
                       )}

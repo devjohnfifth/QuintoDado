@@ -85,7 +85,7 @@ export function CadeirasVagas({
             {/* Espaço do avatar existe mesmo na vaga livre, pra todas as cadeiras alinharem embaixo. */}
             <span
               className={`relative z-10 -mb-2.5 flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold ${tam.avatar} ${
-                ocupada ? "bg-marca text-white ring-2 ring-card" : "invisible"
+                ocupada ? "bg-marca ring-2 ring-card" : "invisible"
               }`}
             >
               {jogador?.avatar_url ? (

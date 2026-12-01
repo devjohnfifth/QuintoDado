@@ -68,7 +68,7 @@ export default async function AdminMesasPage({ searchParams }: { searchParams: P
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="titulo-display titulo-secao">Mesas</h1>
-        <Link href="/admin/mesas/nova" className="rounded-full bg-marca px-4 py-2 text-sm font-medium text-white">
+        <Link href="/admin/mesas/nova" className="rounded-full bg-marca px-4 py-2 text-sm font-medium">
           + Nova mesa
         </Link>
       </div>

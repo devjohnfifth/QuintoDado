@@ -81,9 +81,21 @@
   --qd-secundaria: #6b5bd2;
   /* O âmbar apagado: estado pressionado, brasa. */
   --qd-brasa: #c77b2a;
-  /* O gradiente sobreviveu só no monograma. Em superfície grande ele é a
-     coisa mais datada que o site tinha. */
-  --qd-gradiente: linear-gradient(135deg, #4f7df3, #a855f7);
+  /* Dois gradientes, dois trabalhos. O azul→roxo saiu dos dois: em
+     superfície grande ele era a coisa mais datada que o site tinha, e
+     continuava aceso em 30 lugares depois da troca de paleta — avatar,
+     botão de admin, barra de progresso, cadeira ocupada —, o que deixava
+     o site com duas identidades ao mesmo tempo.
+
+     `--qd-gradiente` é a LUZ: âmbar com profundidade, pra superfície
+     preenchida. Monocromático de propósito; é um abajur, não um arco-íris.
+     Texto em cima dele é escuro (ver `bg-marca`).
+
+     `--qd-gradiente-texto` é a luz CAINDO na sombra: do âmbar ao roxo. Só
+     pra texto grande recortado — o monograma do rodapé e o 404 —, onde a
+     passagem de uma cor pra outra tem espaço pra ser lida. */
+  --qd-gradiente: linear-gradient(140deg, #f2b254, #d4832b 55%, #b9671f);
+  --qd-gradiente-texto: linear-gradient(135deg, #f0ab45, #7a68de);
 
   /* Superfícies empilhadas: fundo < painel < destaque. Quentes de
      propósito — madeira na sombra, não plástico azul. */
@@ -266,16 +278,23 @@ select:focus-visible,
 }
 
 /*
- * Marca: o gradiente azul→roxo vive num lugar só. `bg-marca` pra superfície
- * (botão primário, ícone em destaque), `text-marca` pra texto em gradiente
- * (logo e título do hero).
+ * Marca: o gradiente vive num lugar só. `bg-marca` pra superfície preenchida
+ * (avatar, selo, barra de progresso), `text-marca` pra texto recortado.
+ *
+ * `bg-marca` define a COR DO TEXTO junto, e isso é de propósito. Na paleta
+ * nova a superfície da marca é âmbar claro: todo `text-white` que vinha
+ * colado nela (eram ~20) passou a dar 1,9:1 de contraste — ilegível. Deixar
+ * a cor do texto por conta de cada chamada é garantir que uma delas vai
+ * ficar pra trás na próxima troca de paleta. Quem precisar de outra cor
+ * põe um `text-*` depois; o par padrão é este.
  */
 @utility bg-marca {
   background-image: var(--qd-gradiente);
+  color: var(--primary-foreground);
 }
 
 @utility text-marca {
-  background-image: var(--qd-gradiente);
+  background-image: var(--qd-gradiente-texto);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;

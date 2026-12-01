@@ -69,7 +69,7 @@ export function PerfilSection({
               {avatarUrl ? (
                 <Image src={avatarUrl} alt="" fill className="object-cover" sizes="96px" priority />
               ) : (
-                <div className="flex size-full items-center justify-center bg-marca font-heading text-2xl font-bold text-white">
+                <div className="flex size-full items-center justify-center bg-marca font-heading text-2xl font-bold">
                   {iniciais(nomeExibicao)}
                 </div>
               )}

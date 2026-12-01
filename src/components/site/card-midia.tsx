@@ -22,10 +22,11 @@ export type TramaCapa = "hex" | "hex-grande" | "losango" | "grade";
  * seis suplementos saíam seis retângulos roxos iguais, e o olho não tinha
  * onde pousar.
  *
- * Cor não resolve isso: entre o azul (#4F7DF3) e o roxo (#9B5CF6) da marca
- * cabem uns 40° de matiz, e sair disso quebraria a identidade (já aconteceu
- * uma vez com um âmbar, ver CLAUDE.md). Então a diferença vem de onde ela
- * pode vir sem custo nenhum de identidade:
+ * Cor não resolve isso. Na paleta "luz de mesa" sobrou ainda menos espaço:
+ * o âmbar é a LUZ e está reservado pra ação, o roxo é a SOMBRA e é o fundo
+ * de todo card. Variar matiz aqui ou repinta tudo de roxo igual, ou rouba
+ * o âmbar de quem precisa dele. Então a diferença vem de onde ela pode vir
+ * sem custo nenhum de identidade:
  *
  *   · o ÍCONE, que agora é do tipo do conteúdo — mapa não parece tabela
  *   · a TRAMA, idem: grade pra mapa, hexágono pra tabela, losango pra arte

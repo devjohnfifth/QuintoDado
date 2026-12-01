@@ -73,7 +73,7 @@ export function BlocoFechamento({ caminhos }: { caminhos: CaminhoFechamento[] })
         </ul>
 
         <div className="brilho-marca textura-grao relative mt-6 overflow-hidden rounded-3xl border border-primary/30 px-6 py-10 text-center sm:px-10">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-marca text-white">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-marca">
             <MessageCircle className="size-6" aria-hidden />
           </div>
           <h3 className="titulo-display titulo-bloco mt-4">{t("comunidadeTitulo")}</h3>

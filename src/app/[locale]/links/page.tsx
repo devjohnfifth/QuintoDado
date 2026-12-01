@@ -111,7 +111,7 @@ export default async function LinksPage({
                 href={primeiro.href}
                 target={primeiro.href.startsWith("http") ? "_blank" : undefined}
                 rel={primeiro.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="group flex transform-gpu items-center gap-3 rounded-xl bg-marca px-5 py-4 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_color-mix(in_oklch,var(--qd-secundaria)_80%,transparent)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.02]"
+                className="group flex transform-gpu items-center gap-3 rounded-xl bg-marca px-5 py-4 text-sm font-semibold shadow-[0_10px_30px_-12px_color-mix(in_oklch,var(--qd-primaria)_75%,transparent)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.02]"
               >
                 <primeiro.Icon className="size-5 shrink-0" aria-hidden />
                 <span className="flex-1">{t(primeiro.chave)}</span>

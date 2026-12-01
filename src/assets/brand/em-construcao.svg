@@ -2,12 +2,12 @@
   <rect
     x="260" y="260" width="560" height="560" rx="80"
     transform="rotate(45 540 540)"
-    fill="#0B0B14"
+    fill="#0a0a0b"
   />
   <rect
     x="290" y="290" width="500" height="500" rx="64"
     transform="rotate(45 540 540)"
-    fill="#FACC15"
+    fill="#e0603c"
   />
 
   <text
@@ -17,7 +17,7 @@
     font-weight="900"
     font-size="88"
     letter-spacing="1"
-    fill="#0B0B14"
+    fill="#0a0a0b"
   >EM</text>
   <text
     x="540" y="590"
@@ -26,12 +26,12 @@
     font-weight="900"
     font-size="88"
     letter-spacing="1"
-    fill="#0B0B14"
+    fill="#0a0a0b"
   >CONSTRUÇÃO</text>
 
-  <g fill="#0B0B14">
+  <g fill="#0a0a0b">
     <polygon points="500,650 522,663 522,689 500,702 478,689 478,663" />
-    <path d="M500 650 L522 663 L500 676 L478 663 Z" fill="#FACC15" stroke="#0B0B14" stroke-width="3" />
+    <path d="M500 650 L522 663 L500 676 L478 663 Z" fill="#e0603c" stroke="#0a0a0b" stroke-width="3" />
     <rect x="484" y="700" width="32" height="60" rx="10" />
     <path d="M516 715 L560 700 L568 718 L524 733 Z" />
     <rect x="524" y="700" width="8" height="14" />

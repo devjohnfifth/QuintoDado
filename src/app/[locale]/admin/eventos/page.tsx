@@ -61,7 +61,7 @@ export default async function AdminEventosPage({ searchParams }: { searchParams:
         <h1 className="titulo-display titulo-secao">Eventos</h1>
         <Link
           href="/admin/eventos/nova"
-          className="rounded-full bg-marca px-4 py-2 text-sm font-medium text-white"
+          className="rounded-full bg-marca px-4 py-2 text-sm font-medium"
         >
           + Novo evento
         </Link>

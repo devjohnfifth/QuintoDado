@@ -371,7 +371,7 @@ export default async function MesaDetalhePage({
                   className="size-9 rounded-full object-cover ring-1 ring-border"
                 />
               ) : (
-                <span className="flex size-9 items-center justify-center rounded-full bg-marca text-sm font-bold text-white">
+                <span className="flex size-9 items-center justify-center rounded-full bg-marca text-sm font-bold">
                   {iniciais(mesa.profiles.nome_exibicao)}
                 </span>
               )}

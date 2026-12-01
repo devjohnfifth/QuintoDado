@@ -22,6 +22,12 @@ export default function GlobalError({
     console.error(error);
   }, [error]);
 
+  /*
+   * Os valores de cor estão soltos aqui, e só aqui, de propósito: este
+   * arquivo substitui o layout raiz quando ele próprio quebra, então não
+   * dá pra contar com o globals.css ter carregado. São os mesmos da paleta
+   * "luz de mesa" — se ela mudar, este arquivo muda junto, na mão.
+   */
   return (
     <html lang="pt-BR" className="dark">
       <body
@@ -35,13 +41,13 @@ export default function GlobalError({
           gap: "1rem",
           padding: "1.5rem",
           textAlign: "center",
-          background: "#0B0B14",
-          color: "#F5F5FA",
+          background: "#0a0a0b",
+          color: "#f2efea",
           fontFamily: "system-ui, sans-serif",
         }}
       >
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700, margin: 0 }}>Algo deu errado</h1>
-        <p style={{ color: "#A0A0B8", margin: 0, maxWidth: "24rem" }}>
+        <p style={{ color: "#a8a099", margin: 0, maxWidth: "24rem" }}>
           Não deu pra carregar o site agora. Tenta de novo em instantes.
         </p>
         <button
@@ -52,10 +58,10 @@ export default function GlobalError({
             padding: "0.625rem 1.25rem",
             fontSize: "0.875rem",
             fontWeight: 500,
-            color: "#fff",
+            color: "#17120a",
             border: "none",
             cursor: "pointer",
-            background: "linear-gradient(135deg,#4F7DF3,#A855F7)",
+            background: "linear-gradient(140deg,#f2b254,#d4832b 55%,#b9671f)",
           }}
         >
           Tentar de novo

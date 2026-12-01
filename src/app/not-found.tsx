@@ -49,7 +49,7 @@ export default async function NaoEncontradoGlobal() {
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-marca px-6 font-medium text-white"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-marca px-6 font-medium"
               >
                 <ArrowLeft className="size-4" aria-hidden />
                 {t("naoEncontradoCta")}

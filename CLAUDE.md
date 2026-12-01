@@ -59,13 +59,48 @@ Next.js 15 (App Router) · TypeScript · Tailwind · shadcn/ui · Supabase
 
 ## Identidade visual
 
+**"Luz de mesa"** (desde 29/11/2026). A cena é uma mesa de RPG iluminada por
+um abajur: o **âmbar é a LUZ**, o **roxo é a SOMBRA**. Isso não é poesia, é a
+regra que decide cada cor:
+
+- Âmbar só onde a luz cai: a ação principal, o número que importa, o item
+  ativo, o resultado de um dado. Se tudo é âmbar, nada é.
+- Roxo é o objeto que a luz encontra — fundo de card, textura de d20,
+  marca d'água. Nunca é co-estrela.
+- Superfícies são quentes (madeira na sombra), não plástico azul.
+
 ```
---fundo #0B0B14 · --primaria #4F7DF3 · --secundaria #9B5CF6
---gradiente linear-gradient(135deg,#4F7DF3,#A855F7)
---texto #F5F5FA · --texto-suave #A0A0B8
+--qd-fundo #0a0a0b · --qd-primaria #e9a23b (luz) · --qd-secundaria #6b5bd2 (sombra)
+--qd-brasa #c77b2a (âmbar apagado) · --qd-superficie-1 #141312 · --qd-superficie-2 #1c1a17
+--qd-texto #f2efea (branco quente) · --qd-texto-suave #a8a099 · --qd-alerta #e0603c
+--qd-gradiente       linear-gradient(140deg,#f2b254,#d4832b 55%,#b9671f)  /* superfície */
+--qd-gradiente-texto linear-gradient(135deg,#f0ab45,#7a68de)              /* texto recortado */
 ```
-Logo: monograma "5D" branco sobre gradiente azul→roxo, com padrão de d20.
-Use o d20 como textura discreta de fundo, nunca competindo com o conteúdo.
+
+A fonte da verdade é `src/app/globals.css`; esta lista é o resumo. Cor nova
+nasce como token lá, nunca como hex solto no JSX.
+
+**O gradiente azul→roxo saiu.** Em superfície grande era a coisa mais datada
+do site. Sobraram dois, com papéis separados: `bg-marca` (âmbar com
+profundidade) pra superfície preenchida, e `text-marca` (âmbar→roxo) só pra
+texto grande recortado. `bg-marca` já define a cor do texto — nunca ponha
+`text-white` em cima dele, dá 1,9:1 de contraste.
+
+Dois cuidados que já custaram retrabalho: `--qd-alerta` teve que sair do
+amarelo porque `#fbbf24` ficava idêntico à luz da marca, e "atenção" não pode
+parecer "destaque"; e trocar a paleta sem varrer o site inteiro deixa as duas
+identidades acesas ao mesmo tempo (foram ~30 lugares em 20 arquivos, mais o
+`manifest.ts`, o `viewport.themeColor` e o `global-error.tsx`, que repete os
+valores na mão porque roda sem o `globals.css`).
+
+Logo: monograma "5D" sobre o roxo da sombra, com padrão de d20. Use o d20
+como textura discreta de fundo, nunca competindo com o conteúdo.
+
+**Motion:** as curvas e durações moram em tokens (`--ease-suave`,
+`--ease-firme`, `--ease-gaveta`, `--dur-toque`…), vindas do
+`emilkowalski/skills`, que é a referência de design engineering do projeto.
+Nunca `transition: all`, nunca `ease-in` em UI, nada acima de 300ms fora de
+modal e gaveta.
 
 ## Convenções
 

@@ -196,7 +196,7 @@ export default async function AdminEventoDetalhePage({
                         className="size-9 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex size-9 items-center justify-center rounded-full bg-marca text-sm font-bold text-white">
+                      <span className="flex size-9 items-center justify-center rounded-full bg-marca text-sm font-bold">
                         {(perfil?.nome_exibicao ?? "?").charAt(0).toUpperCase()}
                       </span>
                     )}

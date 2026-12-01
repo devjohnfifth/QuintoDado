@@ -251,7 +251,7 @@ export function MesaCard({
                     className="size-5 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex size-5 items-center justify-center rounded-full bg-marca text-[0.6rem] font-bold text-white">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-marca text-[0.6rem] font-bold">
                     {iniciais(mesa.profiles.nome_exibicao)}
                   </span>
                 )}
@@ -278,7 +278,7 @@ export function MesaCard({
               className={
                 situacao || lotada
                   ? `${classeBotao} border border-border text-muted-foreground hover:border-primary/40`
-                  : `${classeBotao} bg-marca text-white`
+                  : `${classeBotao} bg-marca`
               }
             >
               {situacao ? t("ctaMinhaCandidatura") : lotada ? t("ctaVerMesa") : t("ctaEntrar")}

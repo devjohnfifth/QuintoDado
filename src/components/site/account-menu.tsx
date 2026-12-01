@@ -42,7 +42,7 @@ export function AccountMenu({ perfil }: { perfil: Perfil }) {
       >
         <Avatar className="size-7">
           <AvatarImage src={perfil.avatarUrl ?? undefined} alt="" />
-          <AvatarFallback className="bg-marca text-xs font-semibold text-white">
+          <AvatarFallback className="bg-marca text-xs font-semibold">
             {iniciais(perfil.nomeExibicao)}
           </AvatarFallback>
         </Avatar>

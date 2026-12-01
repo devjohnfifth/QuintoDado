@@ -142,7 +142,7 @@ export default async function PerfilPublicoPage({ params }: { params: Params }) 
               {perfil.avatarUrl ? (
                 <Image src={perfil.avatarUrl} alt="" fill className="object-cover" sizes="112px" priority />
               ) : (
-                <div className="flex size-full items-center justify-center bg-marca font-heading text-3xl font-bold text-white">
+                <div className="flex size-full items-center justify-center bg-marca font-heading text-3xl font-bold">
                   {iniciais(perfil.nomeExibicao)}
                 </div>
               )}

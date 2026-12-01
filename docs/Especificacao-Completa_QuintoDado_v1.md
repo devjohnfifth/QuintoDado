@@ -625,20 +625,59 @@ Sugestões, em ordem: `quintodado.com.br` · `quintodado.com` · `oquintodado.co
 
 ## 19. Identidade visual
 
-Extraída da logo: gradiente **azul → roxo**, monograma "5D" branco, padrão de icosaedro (d20) ao fundo.
+**"Luz de mesa"**, desde 29/11/2026. A paleta original era extraída da logo —
+gradiente azul → roxo sobre fundo quase preto. Funcionava como marca e falhava
+como interface: era a paleta de SaaS mais comum da internet, o gradiente em
+superfície grande datava a página inteira, e nada na tela dizia onde olhar.
+
+A metáfora substitui a extração. A cena é uma mesa de RPG sob um abajur: o
+**âmbar é a LUZ**, o **roxo é a SOMBRA**. Daí sai a regra de uso, que vale mais
+que a lista de hex:
+
+- **Âmbar só onde a luz cai.** Ação principal, número que importa, item ativo
+  da navegação, linha sorteada de uma tabela. Espalhar âmbar o anula.
+- **Roxo é o que a luz encontra.** Fundo de card, textura de d20, marca
+  d'água. Deixou de ser co-estrela e virou cenário.
+- **Superfícies quentes.** Madeira na sombra, não plástico azul. Branco
+  azulado ao lado de âmbar lê como sujo, por isso o texto também é quente.
 
 ```css
---fundo:        #0B0B14;
---superficie:   #14142099;
---primaria:     #4F7DF3;   /* azul da logo */
---secundaria:   #9B5CF6;   /* roxo da logo */
---gradiente:    linear-gradient(135deg, #4F7DF3, #A855F7);
---texto:        #F5F5FA;
---texto-suave:  #A0A0B8;
---sucesso:      #34D399;
---alerta:       #FBBF24;
---erro:         #F87171;
+--qd-fundo:          #0a0a0b;
+--qd-superficie:     #16141299;
+--qd-superficie-1:   #141312;  /* painel */
+--qd-superficie-2:   #1c1a17;  /* destaque */
+--qd-primaria:       #e9a23b;  /* a LUZ — o nome continua "primaria" porque é
+                                  o que o Tailwind e o shadcn leem */
+--qd-secundaria:     #6b5bd2;  /* a SOMBRA — o roxo da marca, dessaturado */
+--qd-brasa:          #c77b2a;  /* âmbar apagado: pressionado, brasa */
+--qd-texto:          #f2efea;  /* branco quente */
+--qd-texto-suave:    #a8a099;
+--qd-sucesso:        #34d399;
+--qd-alerta:         #e0603c;  /* teve que sair do amarelo: #fbbf24 ficava
+                                  idêntico à luz, e "atenção" não pode
+                                  parecer "destaque" */
+--qd-erro:           #f87171;
+
+/* Dois gradientes, dois trabalhos. */
+--qd-gradiente:       linear-gradient(140deg, #f2b254, #d4832b 55%, #b9671f);
+--qd-gradiente-texto: linear-gradient(135deg, #f0ab45, #7a68de);
 ```
+
+`src/app/globals.css` é a fonte da verdade; esta seção é o porquê. Cor nova
+nasce como token lá, nunca como hex solto no JSX — as exceções são
+`manifest.ts`, `viewport.themeColor` e `global-error.tsx`, que rodam sem o
+CSS e repetem os valores na mão.
+
+**Superfície de marca.** `bg-marca` (gradiente âmbar) já define a cor do texto
+junto, de propósito: na paleta nova todo `text-white` colado nela dá 1,9:1 de
+contraste. `text-marca` (âmbar→roxo) é só pra texto grande recortado, onde a
+passagem de uma cor à outra tem espaço pra ser lida.
+
+**Movimento** é parte da identidade, não enfeite: curvas e durações moram em
+tokens (`--ease-suave`, `--ease-firme`, `--ease-gaveta`, `--dur-toque`…),
+vindas do `emilkowalski/skills`. Nunca `transition: all`, nunca `ease-in` em
+UI, nada acima de 300ms fora de modal e gaveta, e `prefers-reduced-motion`
+reduz o movimento em vez de zerá-lo.
 
 **Tipografia:** display com personalidade nos títulos (Cinzel, Sora ou Space Grotesk); sans neutra e legível no corpo (Inter).
 
