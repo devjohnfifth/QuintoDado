@@ -36,13 +36,15 @@ export function MobileNav({ logado }: { logado: boolean }) {
       {/* A gaveta abre por cima do header (z-index maior), então o botão
           fica coberto assim que abre — sem sentido animar ele pra virar X
           se ninguém vê. O X visível é só o de dentro da gaveta (SheetContent). */}
+      {/* `size-11` no gatilho: o botão só existe no celular, então não há
+          caso em que os 40px do `size="icon"` sejam o tamanho certo aqui. */}
       <SheetTrigger
-        render={<Button variant="ghost" size="icon" className="lg:hidden" />}
+        render={<Button variant="ghost" size="icon" className="size-11 lg:hidden" />}
         aria-label={aberto ? t("fecharMenu") : t("abrirMenu")}
       >
         <Menu className="size-5" />
       </SheetTrigger>
-      <SheetContent side="right" className="flex w-[min(20rem,88vw)] flex-col">
+      <SheetContent side="right" closeLabel={t("fecharMenu")} className="flex w-[min(20rem,88vw)] flex-col">
         <SheetHeader>
           <SheetTitle className="titulo-display text-left text-xl">Quinto Dado</SheetTitle>
         </SheetHeader>

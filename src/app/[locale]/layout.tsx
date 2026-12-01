@@ -41,7 +41,11 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0B0B14",
+  // Tem que ser o MESMO `--qd-fundo` do globals.css. Ficou em #0B0B14, da
+  // paleta antiga, depois da troca pra "luz de mesa" — e isso aparece: no
+  // Chrome do Android a barra de status fica num azulado que não bate com o
+  // topo da página, e no iOS o salto é o mesmo na área de rolagem elástica.
+  themeColor: "#0a0a0b",
 };
 
 export async function generateMetadata({

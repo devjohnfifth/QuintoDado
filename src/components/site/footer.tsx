@@ -13,12 +13,23 @@ function Coluna({ titulo, children }: { titulo: string; children: React.ReactNod
   return (
     <div>
       <p className="rotulo-caps text-foreground/70">{titulo}</p>
-      <ul className="mt-4 space-y-2.5">{children}</ul>
+      {/* O vão entre itens encolheu porque a altura foi pra DENTRO do link
+          (ver `CLASSE_LINK`): o passo da lista continua ~38px, mas agora
+          são 36px de alvo e 2 de vão, em vez de 20 de alvo e 10 de vão. */}
+      <ul className="mt-3 space-y-0.5">{children}</ul>
     </div>
   );
 }
 
-const CLASSE_LINK = "text-muted-foreground transition-colors hover:text-foreground";
+/**
+ * Link de rodapé. `inline-flex min-h-9 items-center` não é enfeite: o texto
+ * sozinho dá 17–20px de altura, e o rodapé é onde moram termos de uso,
+ * privacidade e as cidades — justamente os links que alguém abre no celular,
+ * com o polegar, numa lista densa. Sem altura própria, o alvo é a caixa da
+ * letra. Com ela, são 36px e a lista fica igual na tela.
+ */
+const CLASSE_LINK =
+  "inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground";
 
 /** Cada rede com a cor dela: é o que tira o rodapé do cinza sem pedir arte nova. */
 const COR_REDE: Record<string, string> = {

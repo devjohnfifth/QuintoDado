@@ -205,11 +205,30 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* O Safari do iPhone infla o texto sozinho ao girar pro modo paisagem.
+       Em site com escala tipográfica própria isso estoura o ritmo todo:
+       títulos e corpo crescem em proporções diferentes. */
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground font-sans;
     /* 17px de base: o corpo a 16px ficava miúdo ao lado dos títulos grandes.
        Só afeta texto sem classe explícita de tamanho. */
     font-size: 1.0625rem;
+    /* O flash cinza do navegador ao tocar em link ou botão. Ele chega
+       DEPOIS do toque e por cima de tudo — inclusive do `scale(0.97)` que
+       os botões já fazem —, então são dois retornos para o mesmo toque, um
+       deles fora da paleta. Fica o nosso. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* O texto de rótulo de botão não deve virar seleção quando o dedo
+     demora: segurar um botão no celular abre a lupa e marca a palavra, em
+     vez de parecer um botão sendo pressionado. */
+  button,
+  summary,
+  [role="button"] {
+    -webkit-touch-callout: none;
   }
 }
 
@@ -646,6 +665,11 @@ select:focus-visible,
    roda ou teclado, e a barra cortava o card de baixo. */
 .trilha-sem-barra {
   scrollbar-width: none;
+  /* `contain` prende o excesso de arrasto na própria trilha. Sem isso, o
+     swipe que chega ao fim dos cards vaza pro navegador: no iOS vira o
+     gesto de voltar, no Android vira o balanço da página. Quem arrasta
+     um carrossel até a ponta não está pedindo pra sair da página. */
+  overscroll-behavior-inline: contain;
 }
 .trilha-sem-barra::-webkit-scrollbar {
   display: none;

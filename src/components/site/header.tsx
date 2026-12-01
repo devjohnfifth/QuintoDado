@@ -69,7 +69,10 @@ export async function SiteHeader() {
       <div className={`barra-encolhe ${LARGURA_SITE} flex h-16 items-center justify-between gap-4`}>
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2 whitespace-nowrap font-heading text-lg font-bold tracking-tight"
+          // `-my-1.5 py-1.5`: o logo tem 32px de altura e é o atalho pra
+          // home no celular. O padding sobe o alvo pra 44 e a margem
+          // negativa devolve o espaço, então o cabeçalho não cresce.
+          className="group -my-1.5 flex shrink-0 items-center gap-2 whitespace-nowrap py-1.5 font-heading text-lg font-bold tracking-tight"
         >
           <Image
             src={logo5d}
@@ -91,9 +94,12 @@ export async function SiteHeader() {
               <AccountMenu perfil={sessao.perfil} />
             </>
           ) : (
+            // `h-11 sm:h-9`: 44px no celular, 36 no desktop. É a única ação
+            // do cabeçalho pra quem não está logado, e 36px de altura num
+            // dedo é alvo curto; no mouse, 36 é o certo.
             <Link
               href="/entrar"
-              className={buttonVariants({ variant: "marca", className: "h-9 px-4" })}
+              className={buttonVariants({ variant: "marca", className: "h-11 px-4 sm:h-9" })}
             >
               {t("entrar")}
             </Link>

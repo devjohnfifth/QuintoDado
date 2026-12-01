@@ -99,7 +99,10 @@ export function MesaCard({
   const sessoes = mesa.qtd_sessoes ? ` · ${t("sessoes", { n: mesa.qtd_sessoes })}` : "";
 
   const classeBotao =
-    "relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-transform duration-200 hover:scale-[1.03] active:scale-95";
+    // `min-h-11 sm:min-h-0`: no caso do link externo este botão é o alvo de
+    // verdade (nos outros o card inteiro é clicável e ele é decorativo), e
+    // 37px é curto pro dedo. No desktop volta a ter a altura do conteúdo.
+    "relative z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:min-h-0";
 
   return (
     <article className="group painel elevar hover:elevar-hover relative flex flex-col overflow-hidden rounded-2xl sm:flex-row">

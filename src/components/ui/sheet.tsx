@@ -41,10 +41,18 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel = "Fechar",
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
+  /**
+   * Rótulo acessível do X. Vem de fora porque este arquivo é um primitivo
+   * de `ui/` e não tem namespace de tradução próprio — quem monta a gaveta
+   * tem. O padrão em português existe só pra nenhuma gaveta ficar com
+   * "Close" em inglês se alguém esquecer de passar.
+   */
+  closeLabel?: string
 }) {
   return (
     <SheetPortal>
@@ -63,16 +71,19 @@ function SheetContent({
           <SheetPrimitive.Close
             data-slot="sheet-close"
             render={
+              // 28px (`icon-sm`) era o menor alvo de toque da gaveta inteira
+              // — e ainda no canto superior, que é o ponto mais difícil de
+              // alcançar com o polegar. Os itens de menu ao lado têm 44.
               <Button
                 variant="ghost"
-                className="absolute top-3 right-3"
-                size="icon-sm"
+                className="absolute top-2.5 right-2.5"
+                size="icon"
               />
             }
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

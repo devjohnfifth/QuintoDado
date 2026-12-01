@@ -43,9 +43,12 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = "Fechar",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** Rótulo acessível do X — ver a nota igual em `sheet.tsx`. */
+  closeLabel?: string
 }) {
   return (
     <DialogPortal>
@@ -63,16 +66,18 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
+              // Mesma razão do `sheet.tsx`: 28px é o menor alvo do diálogo
+              // e fica no canto, onde o polegar menos alcança.
               <Button
                 variant="ghost"
                 className="absolute top-2 right-2"
-                size="icon-sm"
+                size="icon"
               />
             }
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>

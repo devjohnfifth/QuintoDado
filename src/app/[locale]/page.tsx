@@ -171,8 +171,14 @@ function SecaoHome({
   sangra?: boolean;
   children: React.ReactNode;
 }) {
+  // `py-3` na versão do celular: só o texto são 20px de altura, e um alvo de
+  // 20px é metade do mínimo confortável pro dedo. O padding sobe pra 44 sem
+  // mudar nada no desenho, porque o link já está centralizado e sozinho.
   const link = (classe: string) => (
-    <Link href={verTodos.href} className={`items-center gap-1 text-sm font-medium text-primary hover:underline ${classe}`}>
+    <Link
+      href={verTodos.href}
+      className={`items-center gap-1 text-sm font-medium text-primary hover:underline ${classe}`}
+    >
       {verTodos.texto}
       <ArrowRight className="size-4" aria-hidden />
     </Link>
@@ -201,7 +207,7 @@ function SecaoHome({
           {link("hidden shrink-0 sm:inline-flex")}
         </div>
         {!sangra && <div className="mt-10 sm:mt-12">{children}</div>}
-        {link(`${sangra ? "mt-10" : "mt-8"} flex justify-center sm:hidden`)}
+        {link(`${sangra ? "mt-7" : "mt-5"} flex justify-center py-3 sm:hidden`)}
       </Container>
       {/* Fora do Container de propósito: a trilha começa alinhada ao título
           e corre até sair pela direita. É o que diz "tem mais" sem precisar
@@ -307,7 +313,18 @@ export default async function HomePage({
           Roxo e não âmbar porque, na paleta "luz de mesa", o dado é SOMBRA
           — o objeto que a luz encontra, não a fonte dela.
         */}
-        <DadoQueSegue className="-right-10 top-[6%] -z-10 size-[22rem] sm:right-[6%] sm:size-[30rem]" />
+        {/*
+          No celular ele é OUTRO objeto, não o mesmo menor.
+
+          Em 375px de tela, `size-[22rem]` são 352px — 94% da largura — e o
+          dado nascia bem atrás do h1 e do parágrafo inteiro. Pior: sem
+          ponteiro ele nunca se mexe, então o que no desktop é um objeto que
+          reage virava no celular um borrão roxo estático disputando leitura
+          com o título. Aqui ele encolhe e sai pra quina, bleeding pela
+          direita: vira ornamento de canto, que é o papel que sobra pra ele
+          numa tela de toque.
+        */}
+        <DadoQueSegue className="-right-24 top-[3%] -z-10 size-[16rem] sm:right-[6%] sm:top-[6%] sm:size-[30rem]" />
 
         <Container className="pb-10 pt-20 sm:pb-12 sm:pt-24">
           <div className="max-w-3xl">
@@ -414,8 +431,13 @@ export default async function HomePage({
         {/* Ornamento, pelo papel que tem: só aparece, sem deslocamento, e por
             último. A seta deixou de pular — repetição eterna no canto da tela
             é ruído, e o degradê do fim do herói já diz que tem mais embaixo. */}
+        {/* `hidden sm:flex`: no celular ele batia em cima da linha de
+            números — a dica ficava em `bottom-6`, os números terminavam 10px
+            abaixo disso, e os dois textos se cruzavam. Além da colisão, a
+            dica não ganha nada numa tela de toque: rolar é o gesto padrão, e
+            o herói já termina antes da dobra mostrando a seção seguinte. */}
         <p
-          className="heroi-entra rotulo-caps absolute inset-x-0 bottom-6 flex flex-col items-center gap-1.5 text-foreground/40"
+          className="heroi-entra rotulo-caps absolute inset-x-0 bottom-6 hidden flex-col items-center gap-1.5 text-foreground/40 sm:flex"
           style={{ "--heroi-atraso": "320ms", "--heroi-dist": "0px", "--heroi-dur": "500ms" } as React.CSSProperties}
         >
           {t("hero.rolar")}
@@ -503,12 +525,14 @@ export default async function HomePage({
             </div>
 
             <div>
+              {/* O respiro mora no `summary`, não no `details`: com `py-5` no
+                  pai, a linha clicável tinha os 30px da própria frase e o
+                  padding ficava de fora do alvo. Dedo em linha de 30px erra.
+                  Movido pra dentro, o alvo passa de 30 pra 70px de altura sem
+                  mudar um pixel do desenho. */}
               {perguntasFaq.map((item, i) => (
-                <details
-                  key={item.pergunta}
-                  className="group border-t border-border/60 py-5 last:border-b"
-                >
-                  <summary className="flex cursor-pointer list-none items-start gap-5 marker:content-none">
+                <details key={item.pergunta} className="group border-t border-border/60 last:border-b">
+                  <summary className="flex cursor-pointer list-none items-start gap-5 py-5 marker:content-none">
                     {/* Número grande em tabular, não selo redondo: dá a
                         cara de índice de revista e some com o "chip". */}
                     <span className="titulo-display mt-0.5 w-9 shrink-0 text-xl tabular-nums text-muted-foreground transition-colors duration-200 ease-[--ease-suave] group-open:text-primary">
@@ -522,7 +546,7 @@ export default async function HomePage({
                       aria-hidden
                     />
                   </summary>
-                  <p className="mt-3 max-w-[62ch] pl-14 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)]">
+                  <p className="-mt-1 max-w-[62ch] pb-5 pl-14 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)]">
                     {item.resposta}
                   </p>
                 </details>

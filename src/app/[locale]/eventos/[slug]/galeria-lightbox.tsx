@@ -41,6 +41,7 @@ export function GaleriaLightbox({ imagens }: { imagens: string[] }) {
       <Dialog open={aberta !== null} onOpenChange={(v) => !v && setAberta(null)}>
         <DialogContent
           showCloseButton
+          closeLabel={t("fecharFoto")}
           className="max-w-[calc(100%-2rem)] border-none bg-transparent p-0 shadow-none ring-0 sm:max-w-3xl"
         >
           {aberta !== null && (

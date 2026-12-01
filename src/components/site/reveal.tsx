@@ -56,18 +56,59 @@ export function Reveal({ children, className }: { children: ReactNode; className
     }
 
     setEstado("escondido");
+
+    let parada = 0;
+    function mostrar() {
+      setEstado("visivel");
+      desligar();
+    }
+    function desligar() {
+      observador.disconnect();
+      window.removeEventListener("scroll", aoRolar);
+      clearTimeout(parada);
+    }
+
     const observador = new IntersectionObserver(
       (entradas) => {
         if (!entradas[0]?.isIntersecting) return;
-        setEstado("visivel");
-        observador.disconnect();
+        mostrar();
       },
       // Entra um pouco antes de encostar na borda, pra o movimento acabar
       // com o bloco já confortavelmente na tela.
       { rootMargin: "0px 0px -12% 0px" },
     );
     observador.observe(el);
-    return () => observador.disconnect();
+
+    /*
+     * Rede de segurança pro arrasto rápido — e ela é necessária, não
+     * paranoia.
+     *
+     * O IntersectionObserver só entrega callback quando a razão de
+     * interseção CRUZA o limite num quadro medido. Num flick de celular a
+     * página anda milhares de pixels entre dois quadros: o bloco estava
+     * abaixo da dobra num, está acima dela no outro, a razão nunca saiu de
+     * zero — e o callback simplesmente não vem. O bloco fica `escondido`
+     * pra sempre, com opacidade 0, mesmo depois de a pessoa passar por ele.
+     *
+     * Foi exatamente o que aconteceu com o bloco de comunidade, que é o
+     * alvo de conversão da home: rolando rápido até o fim, ele não existia.
+     *
+     * Então, quando a rolagem PARA, conferimos na mão. Um rect por pausa de
+     * rolagem é barato, e a pergunta é a mais simples possível: ainda está
+     * abaixo da dobra? Se não está, já deu as caras — mostra.
+     */
+    function conferir() {
+      const r = el!.getBoundingClientRect();
+      if (r.top >= window.innerHeight) return;
+      mostrar();
+    }
+    function aoRolar() {
+      clearTimeout(parada);
+      parada = window.setTimeout(conferir, 120);
+    }
+    window.addEventListener("scroll", aoRolar, { passive: true });
+
+    return desligar;
   }, []);
 
   return (
