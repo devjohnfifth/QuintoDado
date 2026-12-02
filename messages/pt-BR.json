@@ -666,7 +666,13 @@
     "naoEncontrado": "Suplemento não encontrado — Quinto Dado",
     "maisSuplementos": "Mais suplementos",
     "novo": "Novo",
-    "seloNoticia": "Suplemento"
+    "seloNoticia": "Suplemento",
+    "resultadoTitulo": "{n, plural, one {O que saiu} other {O que saiu nas # tabelas}}",
+    "resultadoFechar": "Fechar resultado",
+    "rolarDeNovo": "Rolar de novo",
+    "resultadoVazio": "A tabela está com um buraco nessa faixa.",
+    "popupResultado": "Abrir resultado em destaque",
+    "popupResultadoDica": "Mostrar o resultado num aviso grande ao rolar"
   },
   "Legal": {
     "termosTitulo": "Termos de uso",

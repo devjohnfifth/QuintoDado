@@ -499,6 +499,15 @@ select:focus-visible,
  * Grão fino por cima de qualquer fundo — tira o aspecto "chapado" do escuro.
  * Classe comum (não `@utility`) porque o efeito mora no ::after.
  */
+/*
+ * Atenção ao usar: esta classe FORÇA `position: relative`, e por ser CSS
+ * simples (fora de `@layer`) ela vence qualquer utilitário do Tailwind —
+ * inclusive `fixed`, `absolute` e `sticky`. Num elemento que já é
+ * posicionado, ela quebra o posicionamento em silêncio. Aconteceu com o
+ * diálogo de resultado da rolagem, que virou `relative` e nasceu com o
+ * título fora da tela. Em elemento posicionado, use a marca d'água do d20
+ * no lugar, ou ponha o grão numa camada estática por dentro.
+ */
 .textura-grao {
   position: relative;
 }

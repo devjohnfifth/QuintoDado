@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { D20MarcaDagua } from "@/components/site/d20-marca-dagua";
+import { ResultadoRolagem } from "@/components/site/resultado-rolagem";
 import { useTranslations } from "next-intl";
 import { Dices, History } from "lucide-react";
 import {
@@ -38,6 +39,15 @@ export function TabelasAleatorias({ tabelas }: { tabelas: Tabela[] }) {
   const [destaques, setDestaques] = useState<Record<string, number>>({});
   const [historico, setHistorico] = useState<Rolagem[][]>([]);
   const [animando, setAnimando] = useState<string | null>(null);
+  /*
+   * O que o pop-up está mostrando, e de onde veio.
+   *
+   * Guarda a ORIGEM junto (a chave da tabela, ou "tudo") porque o botão
+   * "rolar de novo" dentro do pop-up precisa repetir exatamente o que a
+   * pessoa mandou — rolar de novo depois de "Rolar tudo" tem que rolar tudo,
+   * não a tabela que por acaso está selecionada atrás.
+   */
+  const [popup, setPopup] = useState<{ rolagens: Rolagem[]; origem: string } | null>(null);
   // Com mais de uma tabela, mostra uma por vez. As outras continuam no HTML
   // (só escondidas), então o conteúdo inteiro segue indexável.
   const [selecionada, setSelecionada] = useState(tabelas[0]?.chave ?? "");
@@ -58,6 +68,7 @@ export function TabelasAleatorias({ tabelas }: { tabelas: Tabela[] }) {
     setHistorico((h) => [rolagens, ...h].slice(0, MAX_HISTORICO));
     setAnimando(origem);
     window.setTimeout(() => setAnimando(null), 500);
+    setPopup({ rolagens, origem });
 
     const primeira = rolagens[0];
     if (primeira?.item) {
@@ -65,6 +76,18 @@ export function TabelasAleatorias({ tabelas }: { tabelas: Tabela[] }) {
         .getElementById(`linha-${primeira.tabelaChave}-${primeira.item.faixaMin}`)
         ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
+  }
+
+  /** Repete a origem da rolagem que está no pop-up, sem fechá-lo. */
+  function rolarDeNovo() {
+    const origem = popup?.origem;
+    if (!origem) return;
+    if (origem === "tudo") {
+      aplicar(rolarTudo(tabelas), "tudo");
+      return;
+    }
+    const r = rolarTabela(tabelas, origem);
+    if (r) aplicar([r], origem);
   }
 
   function selecionar(chave: string) {
@@ -224,6 +247,13 @@ export function TabelasAleatorias({ tabelas }: { tabelas: Tabela[] }) {
           </section>
         );
       })}
+
+      <ResultadoRolagem
+        rolagens={popup?.rolagens ?? []}
+        aberto={popup !== null}
+        aoFechar={() => setPopup(null)}
+        aoRolarDeNovo={rolarDeNovo}
+      />
 
       {historico.length > 0 && (
         <section className="rounded-2xl painel p-4">
