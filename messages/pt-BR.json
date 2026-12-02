@@ -155,6 +155,10 @@
         {
           "pergunta": "E se a minha cidade não estiver na lista?",
           "resposta": "A lista de cidades cresce conforme aparece gente querendo jogar. A comunidade tem moderadores por região: entra no grupo do WhatsApp, diz de onde você é, e a gente te apresenta a quem cuida da sua região — pra jogar ou pra mestrar por aí. Mesa online não tem essa limitação: dá pra jogar de qualquer lugar."
+        },
+        {
+          "pergunta": "Sou mestre. Posso publicar a minha mesa aqui?",
+          "resposta": "Pode. Qualquer mestre com conta no site cria a própria mesa em /mesas/nova, online ou presencial. Ela passa por aprovação antes de aparecer na listagem, e o valor que você colocar é só informativo — o site não cobra nem intermedia pagamento das mesas dos outros mestres nesta fase."
         }
       ]
     },
@@ -174,6 +178,8 @@
       "materialAntes": "Tabela e mapa soltos antes de virar suplemento",
       "gentePerto": "Gente da sua cidade pra montar mesa presencial",
       "semCusto": "Grátis, e dá pra sair quando quiser.",
+      "assinatura": "Quem atende do outro lado sou eu.",
+      "assinaturaNome": "Mestre Quintão",
       "titulo": "A comunidade do Quinto Dado",
       "corpo": "Um grupo no WhatsApp onde eu aviso das mesas novas, solto material antes e a galera combina jogo — de mesa e de tela.",
       "cta": "Entrar no grupo do WhatsApp"

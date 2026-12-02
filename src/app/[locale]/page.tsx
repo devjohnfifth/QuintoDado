@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookOpen, Check, Dices, ArrowRight, ChevronDown } from "lucide-react";
 import { IconeWhatsApp } from "@/components/site/icone-whatsapp";
+import { BarraComunidadeMovel } from "@/components/site/barra-comunidade-movel";
 import { Link } from "@/i18n/navigation";
 import { SITE_LINKS } from "@/lib/site-links";
 import { Reveal } from "@/components/site/reveal";
@@ -287,7 +288,7 @@ export default async function HomePage({
         mora numa coluna à esquerda e a foto fica com o resto da tela de
         verdade, em vez de morrer atrás de um degradê radial.
       */}
-      <section className="textura-grao relative isolate flex min-h-[52svh] items-end overflow-hidden">
+      <section id="heroi" className="textura-grao relative isolate flex min-h-[52svh] items-end overflow-hidden">
         {/*
           A foto passou de 60% pra inteira. Quem segura o contraste agora é um
           degradê DIRECIONAL: pesado à esquerda, onde mora o texto, e aberto à
@@ -334,7 +335,7 @@ export default async function HomePage({
           direita: vira ornamento de canto, que é o papel que sobra pra ele
           numa tela de toque.
         */}
-        <DadoQueSegue className="-right-24 top-[3%] -z-10 size-[16rem] sm:right-[6%] sm:top-[6%] sm:size-[30rem]" />
+        <DadoQueSegue className="-right-24 top-[3%] -z-10 size-[16rem] sm:-right-16 sm:top-[10%] sm:size-[22rem] lg:-right-10 lg:size-[26rem]" />
 
         <Container className="pb-10 pt-20 sm:pb-12 sm:pt-24">
           <div className="max-w-3xl">
@@ -609,12 +610,26 @@ export default async function HomePage({
                     open={i === 0}
                     className="group border-t border-border/60 last:border-b"
                   >
-                  <summary className="flex cursor-pointer list-none items-start gap-5 py-5 marker:content-none">
-                    {/* Número grande em tabular, não selo redondo: dá a
-                        cara de índice de revista e some com o "chip". */}
-                    <span className="titulo-display mt-0.5 w-9 shrink-0 text-xl tabular-nums text-muted-foreground transition-colors duration-200 ease-[--ease-suave] group-open:text-primary">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+                  <summary className="flex cursor-pointer list-none items-start gap-4 py-5 marker:content-none">
+                    {/*
+                      Os números 01–07 saíram.
+
+                      Eles davam cara de índice de revista, mas índice numera
+                      porque a ORDEM significa alguma coisa — capítulo 3 vem
+                      depois do 2. Aqui a ordem é arbitrária: nada acontece se
+                      "Quanto custa jogar?" for a 02 ou a 05. Numerar uma lista
+                      cujo sequenciamento não informa nada é ornamento que
+                      finge ser estrutura, e ainda rouba 36px da largura da
+                      pergunta em telas estreitas.
+
+                      No lugar, um fio curto que acende quando a resposta abre:
+                      diz o estado, que é a única coisa que a coluna da
+                      esquerda tem pra dizer.
+                    */}
+                    <span
+                      aria-hidden
+                      className="mt-3 h-px w-6 shrink-0 bg-border transition-[background-color,width] duration-200 ease-[--ease-suave] group-open:w-9 group-open:bg-primary"
+                    />
                     <span className="flex-1 font-heading text-lg font-bold leading-snug transition-colors duration-200 ease-[--ease-suave] group-hover:text-primary group-open:text-primary">
                       {item.pergunta}
                     </span>
@@ -623,7 +638,7 @@ export default async function HomePage({
                       aria-hidden
                     />
                   </summary>
-                  <p className="-mt-1 max-w-[62ch] pb-5 pl-14 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)]">
+                  <p className="-mt-1 max-w-[62ch] pb-5 pl-10 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)]">
                     {item.resposta}
                   </p>
                 </details>
@@ -658,7 +673,7 @@ export default async function HomePage({
         ação à direita, com o d20 vazando pela borda. Mesmo conteúdo, mesma
         força de CTA, composição que não rima com o topo.
       */}
-      <Reveal className="relative pb-24 pt-16 sm:pb-32 sm:pt-20">
+      <Reveal className="relative pb-40 pt-16 sm:pb-32 sm:pt-20">
         <Container>
           <div className="textura-grao relative overflow-hidden rounded-3xl border border-primary/20 bg-superficie px-6 py-12 shadow-[0_0_80px_-28px_color-mix(in_oklch,var(--qd-primaria)_55%,transparent)] sm:px-10 sm:py-14 lg:px-14">
             <D20MarcaDagua className="pointer-events-none absolute -right-24 -top-24 size-[30rem] text-secondary/[0.07]" />
@@ -697,6 +712,32 @@ export default async function HomePage({
                     </li>
                   ))}
                 </ul>
+
+                {/*
+                  O rosto de quem recebe.
+
+                  O site é a plataforma de UMA pessoa, e o `mestre-quintao.webp`
+                  estava importado na home só pra alimentar o JSON-LD: o
+                  visitante nunca via cara, nome nem voz de ninguém. Pra quem
+                  chega do Instagram sem nunca ter jogado, "entre num grupo de
+                  WhatsApp" é entregar o próprio telefone a desconhecidos — e a
+                  página inteira não mostrava um ser humano, só nove retângulos
+                  e uma foto de banco de imagem no herói.
+
+                  Fica aqui, colado no convite, e não no topo: é no instante do
+                  pedido que importa saber quem está pedindo.
+                */}
+                <figure className="mt-8 flex items-center gap-3 border-t border-border/60 pt-6">
+                  <Image
+                    src={mestreQuintao}
+                    alt=""
+                    className="size-12 shrink-0 rounded-full object-cover object-top ring-1 ring-border"
+                  />
+                  <figcaption className="min-w-0 text-sm">
+                    <span className="block text-foreground/75">{t("comunidade.assinatura")}</span>
+                    <span className="block font-heading font-bold">{t("comunidade.assinaturaNome")}</span>
+                  </figcaption>
+                </figure>
               </div>
 
               <div className="flex w-full shrink-0 flex-col items-start gap-3 lg:w-auto lg:items-center">
@@ -715,6 +756,21 @@ export default async function HomePage({
           </div>
         </Container>
       </Reveal>
+
+      {/* A barra reserva espaço embaixo via `pb-24 sm:pb-0` no último bloco:
+          sem isso ela cobre o fim do conteúdo, que aqui é justamente a
+          assinatura do mestre e o aviso de que é grátis. */}
+      <BarraComunidadeMovel observar="#heroi">
+        <a
+          href={SITE_LINKS.whatsappComunidade}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ variant: "marca", size: "lg" })}
+        >
+          <IconeWhatsApp className="size-4" />
+          {t("hero.ctaComunidade")}
+        </a>
+      </BarraComunidadeMovel>
     </>
   );
 }

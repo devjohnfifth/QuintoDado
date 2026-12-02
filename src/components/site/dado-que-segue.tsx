@@ -183,7 +183,12 @@ export function DadoQueSegue({
         triangular, em y≈55, e por isso a caixa ficava deslocada pra baixo.
       */}
       <div className="absolute left-1/2 top-1/2 h-[52%] w-[52%] -translate-x-1/2 -translate-y-1/2">
-        <Image src={simbolo5d} alt="" fill className="object-contain opacity-90" sizes="160px" />
+        {/* `opacity-55`, não 90. O d20 era o objeto mais saturado da tela, e o
+            herói tem uma fotografia embaixo cuja única região legível é
+            justamente a direita — onde ele estaciona. A doutrina também
+            pesa: roxo é a SOMBRA e não compete com o h1. Em repouso ele é
+            textura; quem olha de perto ainda lê o monograma. */}
+        <Image src={simbolo5d} alt="" fill className="object-contain opacity-55" sizes="160px" />
       </div>
     </div>
   );
