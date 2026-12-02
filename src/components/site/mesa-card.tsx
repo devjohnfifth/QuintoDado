@@ -91,8 +91,14 @@ export function MesaCard({
   const diaSemana = semPonto(data.toLocaleDateString("pt-BR", { weekday: "short" }));
   const diaNumero = data.toLocaleDateString("pt-BR", { day: "2-digit" });
   const mesCurto = semPonto(data.toLocaleDateString("pt-BR", { month: "short" }));
-  // Uma sessão única "acontece"; o que tem continuação "começa".
-  const quando = mesa.frequencia === "unica" ? t("acontece") : t("comeca");
+  // Uma sessão única "acontece"; o que tem continuação "começa". E o que
+  // JÁ começou não faz nenhum dos dois: campanha `em_andamento` fica na
+  // vitrine de propósito (dá pra entrar se sobrar cadeira), mas anunciar
+  // "COMEÇA 22 NOV" numa data que já passou é o que fazia a seção mais
+  // importante do site parecer abandonada. Deriva da data, não do status:
+  // qualquer que seja o status, data no passado não começa.
+  const jaComecou = dias < 0;
+  const quando = jaComecou ? t("desde") : mesa.frequencia === "unica" ? t("acontece") : t("comeca");
 
   const local = mesa.modalidade === "presencial" && mesa.cidade_uf ? mesa.cidade_uf : null;
   const frequencia = FREQUENCIA_LABEL[mesa.frequencia] ?? mesa.frequencia;
@@ -104,8 +110,18 @@ export function MesaCard({
     // 37px é curto pro dedo. No desktop volta a ter a altura do conteúdo.
     "relative z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:min-h-0";
 
+  /*
+   * O anel de foco é do CARD, não do título.
+   *
+   * A âncora que cobre o card é o `<h3>` dentro dele (o botão ao lado é
+   * `aria-hidden tabIndex={-1}`, decorativo). Isso está certo como HTML e
+   * ficava errado na tela: quem navega por teclado via um contorno fino de
+   * 24px em volta da frase, enquanto a área clicável era o card de 200px
+   * inteiro. `has-[a:focus-visible]` traz o anel pra borda do que de fato
+   * recebe o clique.
+   */
   return (
-    <article className="group painel elevar hover:elevar-hover relative flex flex-col overflow-hidden rounded-2xl sm:flex-row">
+    <article className="group painel elevar hover:elevar-hover relative flex flex-col overflow-hidden rounded-2xl outline-offset-2 has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary sm:flex-row">
       {/* Capa em retrato, com o adesivo de data colado nela. */}
       <div
         className={`relative h-32 w-full shrink-0 overflow-hidden sm:h-auto sm:w-36 ${
@@ -139,10 +155,13 @@ export function MesaCard({
         )}
 
         <div className="painel-alto absolute bottom-2 left-2 w-14 rounded-xl py-1.5 text-center">
-          <span className="rotulo-caps block text-[0.6rem] text-muted-foreground">{diaSemana}</span>
+          {/* Era `text-[0.6rem]` (9,6px) e `text-[0.55rem]` (8,8px). O piso
+              legível em tela é 11px — abaixo disso a caixa-alta com tracking
+              vira textura, não texto. `text-[0.7rem]` = 11,2px. */}
+          <span className="rotulo-caps block text-[0.7rem] text-muted-foreground">{diaSemana}</span>
           <span className="titulo-display block text-xl leading-tight">{diaNumero}</span>
-          <span className="rotulo-caps block text-[0.6rem] text-muted-foreground">{mesCurto}</span>
-          <span className="rotulo-caps mt-1 block border-t border-border/60 pt-1 text-[0.55rem] text-muted-foreground">
+          <span className="rotulo-caps block text-[0.7rem] text-muted-foreground">{mesCurto}</span>
+          <span className="rotulo-caps mt-1 block border-t border-border/60 pt-1 text-[0.7rem] text-muted-foreground">
             {quando}
           </span>
         </div>
@@ -185,12 +204,34 @@ export function MesaCard({
           </Link>
         </h3>
 
-        {mesa.sinopse && <p className="mt-1 truncate text-sm text-muted-foreground">{mesa.sinopse}</p>}
+        {/*
+          `line-clamp-2`, não `truncate`.
 
+          `truncate` é `white-space: nowrap` + reticências: ele RENDERIZA a
+          sinopse inteira e só esconde o excesso. Eram 5.443 caracteres de
+          prosa invisível em três cards — o leitor de tela e o modo leitura
+          recebiam tudo, o visitante com olho recebia meia oração terminando
+          no meio de uma palavra, e o HTML da landing page carregava os dois.
+
+          Pior: é justamente aqui que mora a melhor escrita persuasiva do
+          site ("Dúvida boba não existe", "Pra quem nunca jogou RPG nenhum"),
+          e ela estava sendo jogada fora na primeira vírgula. Duas linhas
+          cabem na mesma altura do card e entregam a frase inteira.
+        */}
+        {mesa.sinopse && (
+          <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">{mesa.sinopse}</p>
+        )}
+
+        {/* Os ícones desta linha eram todos `text-primary`. Relógio, globo e
+            seta de repetição são METADADO — a doutrina diz que o âmbar só
+            aparece onde algo está aceso, e um relógio não é um resultado.
+            Eram 9 pontos de luz por card competindo com o CTA do WhatsApp,
+            que é a única coisa da página que deveria estar acesa. Agora
+            herdam o cinza do `dl`. */}
         <dl className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/60 pt-3 text-sm text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <dt className="sr-only">{t("horario")}</dt>
-            <Clock className="size-4 shrink-0 text-primary" aria-hidden />
+            <Clock className="size-4 shrink-0" aria-hidden />
             <dd>
               {mesa.horario_inicio.slice(0, 5)}–{mesa.horario_fim.slice(0, 5)}
             </dd>
@@ -198,15 +239,15 @@ export function MesaCard({
           <div className="flex min-w-0 items-center gap-1.5">
             <dt className="sr-only">{t("modalidade")}</dt>
             {mesa.modalidade === "online" ? (
-              <Globe className="size-4 shrink-0 text-primary" aria-hidden />
+              <Globe className="size-4 shrink-0" aria-hidden />
             ) : (
-              <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+              <MapPin className="size-4 shrink-0" aria-hidden />
             )}
             <dd className="truncate">{local ?? "Online"}</dd>
           </div>
           <div className="flex items-center gap-1.5">
             <dt className="sr-only">{t("frequencia")}</dt>
-            <Repeat className="size-4 shrink-0 text-primary" aria-hidden />
+            <Repeat className="size-4 shrink-0" aria-hidden />
             <dd>
               {frequencia}
               {sessoes}
@@ -229,8 +270,16 @@ export function MesaCard({
             />
             {/* "Faltam N pra confirmar" é o convite mais forte que a mesa tem:
                 diz que a vaga de quem lê é a que destrava o jogo. */}
+            {/* Estava em `--qd-alerta`, a cor reservada pra problema. O
+                comentário acima chama esta frase de "o convite mais forte
+                que a mesa tem" e ela estava pintada de aviso — dizia ao
+                leitor que havia algo errado com a mesa. Âmbar: é
+                literalmente o número que importa, que é a definição da
+                doutrina de onde a luz cai. */}
             {!lotada && faltamPraAbrir > 0 ? (
-              <p className="text-alerta mt-1.5 text-sm">{t("faltamPraConfirmar", { n: faltamPraAbrir })}</p>
+              <p className="mt-1.5 text-sm font-medium text-primary">
+                {t("faltamPraConfirmar", { n: faltamPraAbrir })}
+              </p>
             ) : (
               <p className="mt-1.5 text-sm text-muted-foreground">
                 {t("vagasRestantes", {

@@ -32,3 +32,31 @@ export function mesaLotada(mesa: MesaComVagas): boolean {
 export function lotadasPorUltimo<T extends MesaComVagas>(mesas: T[]): T[] {
   return mesas.sort((a, b) => Number(mesaLotada(a)) - Number(mesaLotada(b)));
 }
+
+/**
+ * Filtro PostgREST de "mesa que ainda dá pra entrar hoje".
+ *
+ * A home mostrava, em 01/12/2026, uma mesa datada de 22/NOV com o selo
+ * COMEÇA e o texto "Faltam 2 pra confirmar a mesa" — nove dias no passado.
+ * A de baixo tinha começado em 13/SET. A query ordenava por `data_inicio`
+ * ascendente sem piso nenhum, então a mesa MAIS VELHA era a primeira coisa
+ * que o visitante via na seção mais importante do site. A promessa central
+ * ("tem lugar pra você, e está quase enchendo") era desmentida pelo próprio
+ * card.
+ *
+ * A regra tem duas metades, e a segunda é a que não é óbvia:
+ *
+ * - Mesa `publicada` ou `confirmada` com data no passado é dado velho. Ela
+ *   nunca começou, ou começou e ninguém atualizou o status. Sai.
+ * - Mesa `em_andamento` com data no passado é o caso NORMAL: campanha que
+ *   começou e continua, e em que ainda dá pra entrar se sobrar cadeira.
+ *   Fica — o que muda é o verbo do adesivo, que vira "desde" em vez de
+ *   "começa" (ver `mesa-card.tsx`).
+ *
+ * Em PostgREST, filtros de primeiro nível são AND entre si, então isto
+ * compõe com o `.in("status", …)` como:
+ *   status IN (…) AND (status = 'em_andamento' OR data_inicio >= hoje)
+ */
+export function filtroAindaAcontece(hoje: string): string {
+  return `status.eq.em_andamento,data_inicio.gte.${hoje}`;
+}

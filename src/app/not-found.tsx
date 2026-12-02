@@ -39,7 +39,7 @@ export default async function NaoEncontradoGlobal() {
               <span className="titulo-display text-3xl text-erro">1</span>
             </div>
             <p className="rotulo-caps mt-6 text-muted-foreground">{t("naoEncontradoRolou")}</p>
-            <p className="titulo-display titulo-hero text-marca">404</p>
+            <p className="titulo-display titulo-hero text-secondary/70">404</p>
             <h1 className="titulo-display titulo-secao mt-2">{t("naoEncontradoTitulo")}</h1>
             <p className="mx-auto mt-3 max-w-md text-lg text-foreground/80">{t("naoEncontradoCorpo")}</p>
 

@@ -19,7 +19,11 @@ export type TomSelo = keyof typeof TONS;
 /** Etiqueta curta (tipo, preço, status). Nunca menor que 12 px, pra ler no celular. */
 export function Selo({
   children,
-  tom = "marca",
+  // O padrão era `marca`, a LUZ. Três dos quatro `<Selo>` sem tom explícito
+  // são nome de sistema — metadado puro — e isso sozinho punha 7 pílulas
+  // âmbar na home, disputando com o único botão que deveria brilhar. Quem
+  // de fato merece a luz (preço, status) agora pede `tom="marca"` na mão.
+  tom = "neutro",
   icone: Icone,
   className,
 }: {

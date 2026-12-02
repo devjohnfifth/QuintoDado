@@ -69,7 +69,7 @@ export function EventoCard({
           inteiro pro pé, e os dois juntos rasgavam o conteúdo em dois. */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         {menorPreco !== null && !encerrado && (
-          <Selo>{t("aPartirDe", { preco: formatBRL(menorPreco) })}</Selo>
+          <Selo tom="marca">{t("aPartirDe", { preco: formatBRL(menorPreco) })}</Selo>
         )}
         {destaque && (
           <span className="text-sm font-medium text-primary transition-transform group-hover:translate-x-0.5">

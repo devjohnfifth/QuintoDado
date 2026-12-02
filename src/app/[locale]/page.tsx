@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BookOpen, Check, Dices, MessageCircle, ArrowRight, ChevronDown } from "lucide-react";
+import { BookOpen, Check, Dices, ArrowRight, ChevronDown } from "lucide-react";
+import { IconeWhatsApp } from "@/components/site/icone-whatsapp";
 import { Link } from "@/i18n/navigation";
 import { SITE_LINKS } from "@/lib/site-links";
 import { Reveal } from "@/components/site/reveal";
@@ -8,7 +9,8 @@ import { Container } from "@/components/site/container";
 import { GradeAdaptavel } from "@/components/site/grade-adaptavel";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
 import { minhasInscricoes } from "@/lib/mesas/minhas-inscricoes";
-import { lotadasPorUltimo, mesaLotada } from "@/lib/mesas/vagas";
+import { filtroAindaAcontece, lotadasPorUltimo, mesaLotada } from "@/lib/mesas/vagas";
+import { hojeNoBrasil } from "@/lib/mesas/horario";
 import { listaDeCidades } from "@/lib/mesas/cidades";
 import { SuplementoCard } from "@/components/site/suplemento-card";
 import { Carrossel } from "@/components/site/carrossel";
@@ -66,6 +68,9 @@ async function buscarMesasAbertas(): Promise<MesaCardData[]> {
       "id, slug, titulo, sinopse, tipo, modalidade, cidade_uf, classificacao, nivel_experiencia, preco_centavos, frequencia, qtd_sessoes, data_inicio, horario_inicio, horario_fim, vagas_total, min_jogadores, banner_url, link_externo, sistemas(nome, slug), sistema_outro, vagas_preenchidas, jogadores_aprovados, eventos(titulo), profiles!mesas_mestre_id_fkey(nome_exibicao, avatar_url)",
     )
     .in("status", ["publicada", "confirmada", "em_andamento"])
+    // Sem este piso, a mesa MAIS VELHA abria a seção: a home mostrou por
+    // semanas uma mesa de 22/NOV com o selo COMEÇA. Ver `filtroAindaAcontece`.
+    .or(filtroAindaAcontece(hojeNoBrasil()))
     .order("data_inicio", { ascending: true })
     // Busca mais do que as 3 que vão aparecer: "lotada por último" é decidido
     // aqui no servidor, e cortar em 3 antes de ordenar encheria a home de
@@ -116,7 +121,11 @@ async function contarConteudo() {
     supabase
       .from("mesas")
       .select("id, vagas_total, vagas_preenchidas")
-      .in("status", ["publicada", "confirmada", "em_andamento"]),
+      .in("status", ["publicada", "confirmada", "em_andamento"])
+      // Exatamente o mesmo filtro da vitrine. Contar por uma regra e listar
+      // por outra é como o herói passou a dizer "2 mesas abertas" em cima de
+      // uma seção com 3 cards.
+      .or(filtroAindaAcontece(hojeNoBrasil())),
     supabase.from("suplementos").select("id", { count: "exact", head: true }).eq("publicado", true).eq("gratuito", true),
     // `!inner` pra só contar tabela que está mesmo no ar: a contagem aparece
     // no herói e não pode incluir rascunho.
@@ -201,7 +210,7 @@ function SecaoHome({
             longa demais pro olho voltar. */}
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-2xl">
-            <h2 className="titulo-display titulo-secao">{titulo}</h2>
+            <h2 className="titulo-display titulo-secao titulo-revela">{titulo}</h2>
             <p className="mt-3 max-w-xl text-muted-foreground">{subtitulo}</p>
           </div>
           {link("hidden shrink-0 sm:inline-flex")}
@@ -253,6 +262,7 @@ export default async function HomePage({
       suplemento: s,
     })),
   ].sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
+  const temEvento = eventosAbertos.length > 0;
   const renderNoticia = (n: (typeof noticias)[number], destaque: boolean) =>
     n.tipo === "evento" ? (
       <EventoCard evento={n.evento} destaque={destaque} />
@@ -364,7 +374,7 @@ export default async function HomePage({
                 rel="noopener noreferrer"
                 className={buttonVariants({ variant: "marca", size: "lg", className: "w-full sm:w-auto" })}
               >
-                <MessageCircle className="size-4" aria-hidden />
+                <IconeWhatsApp className="size-4" />
                 {t("hero.ctaComunidade")}
               </a>
               {/* A segunda ação deixa de ser um bloco da mesma largura: duas
@@ -382,6 +392,31 @@ export default async function HomePage({
                 />
               </Link>
             </div>
+
+            {/*
+              O aviso que faltava no ponto de decisão.
+              A tranquilização ("Grátis, e dá pra sair quando quiser") existia
+              só no bloco de comunidade, 7.500px abaixo — depois que a pessoa
+              já decidiu. A pesquisa de landing page converge num ponto: a
+              objeção se responde PERTO da decisão, não enterrada. Aqui ela
+              custa uma linha de 13px e responde as três coisas que seguram
+              um iniciante: quanto custa, dá pra sair, e pra onde isso leva.
+            */}
+            <p
+              className="heroi-entra mt-3 text-sm text-muted-foreground"
+              style={{ "--heroi-atraso": "190ms", "--heroi-dist": "6px" } as React.CSSProperties}
+            >
+              {t("hero.ctaComunidadeAviso")}
+            </p>
+
+            {/* "Nunca jogou RPG?" era a melhor resposta do FAQ e estava na
+                pergunta 04, fechada, na penúltima seção da página. */}
+            <p
+              className="heroi-entra mt-5 max-w-md border-l-2 border-primary/40 pl-3 text-sm text-foreground/75"
+              style={{ "--heroi-atraso": "250ms", "--heroi-dist": "6px" } as React.CSSProperties}
+            >
+              {t("hero.iniciante")}
+            </p>
 
             {/* Os números acompanham a coluna em vez de ficarem centralizados
                 sozinhos. `items-stretch` + altura cheia nas células resolve o
@@ -411,7 +446,11 @@ export default async function HomePage({
               <li key={i}>
                 <Link
                   href={stat.href}
-                  className="group flex items-baseline gap-2 transition-colors duration-200 ease-[--ease-suave] hover:text-foreground"
+                  // `-my-1.5 py-1.5`: os três números tinham 32px de alvo,
+                  // abaixo do piso de 44. O resto da página é escrupulosa
+                  // com isso (logo, "ver todos", linhas do FAQ); estes
+                  // escaparam. A margem negativa devolve o espaço.
+                  className="group -my-1.5 flex items-baseline gap-2 py-1.5 transition-colors duration-200 ease-[--ease-suave] hover:text-foreground"
                 >
                   <span className="titulo-display text-2xl text-primary sm:text-3xl">
                     <NumeroAnimado valor={stat.n} />
@@ -436,24 +475,52 @@ export default async function HomePage({
             abaixo disso, e os dois textos se cruzavam. Além da colisão, a
             dica não ganha nada numa tela de toque: rolar é o gesto padrão, e
             o herói já termina antes da dobra mostrando a seção seguinte. */}
-        <p
-          className="heroi-entra rotulo-caps absolute inset-x-0 bottom-6 hidden flex-col items-center gap-1.5 text-foreground/40 sm:flex"
+        {/* Virou `<a>`: o único elemento da página cujo trabalho inteiro é
+            "tem mais embaixo" não podia ser clicado nem focado pra ir lá.
+            E subiu de /40 pra /60 — a 12px em caixa-alta, /40 dava 3,4:1
+            sobre o fundo, abaixo de AA, e isso ainda por cima de uma foto. */}
+        <a
+          href="#conteudo"
+          className="heroi-entra rotulo-caps absolute inset-x-0 bottom-6 hidden flex-col items-center gap-1.5 text-foreground/60 transition-colors duration-[--dur-toque] ease-[--ease-suave] hover:text-foreground sm:flex"
           style={{ "--heroi-atraso": "320ms", "--heroi-dist": "0px", "--heroi-dur": "500ms" } as React.CSSProperties}
         >
           {t("hero.rolar")}
           <ChevronDown className="size-4" aria-hidden />
-        </p>
+        </a>
       </section>
 
+      {/*
+        A seção só se chama "Notícias" quando TEM notícia.
+
+        `noticias` é evento + suplemento novo. Sem nenhum evento publicado,
+        o visitante via uma seção intitulada "Notícias", subtitulada
+        "eventos e suplementos novos", contendo três suplementos, com um
+        link "Ver eventos" pra uma página que diz "Nenhum evento aberto
+        agora". O nome, o subtítulo, o conteúdo e o destino discordavam
+        entre si — e logo abaixo vinha "Últimos suplementos" com mais seis,
+        o que dava nove cards do mesmo tipo em sequência.
+
+        Sem evento, ela vira "Novidades" e aponta pros suplementos, que é o
+        que ela de fato tem.
+      */}
       {noticias.length > 0 && (
         <SecaoHome
-          titulo={t("eventos.titulo")}
-          subtitulo={t("eventos.subtitulo")}
-          verTodos={{ href: "/eventos", texto: t("eventos.verTodos") }}
+          titulo={temEvento ? t("eventos.titulo") : t("eventos.tituloSemEvento")}
+          subtitulo={temEvento ? t("eventos.subtitulo") : t("eventos.subtituloSemEvento")}
+          verTodos={
+            temEvento
+              ? { href: "/eventos", texto: t("eventos.verTodos") }
+              : { href: "/suplementos", texto: t("suplementosRecentes.verTodos") }
+          }
           respiro="amplo"
         >
           {noticias.length <= 3 ? (
-            <GradeAdaptavel itens={noticias} chave={(n) => n.chave} render={renderNoticia} />
+            <GradeAdaptavel
+              itens={noticias}
+              chave={(n) => n.chave}
+              render={renderNoticia}
+              temImagem={(n) => Boolean(n.tipo === "evento" ? n.evento.banner_url : n.suplemento.capa_url)}
+            />
           ) : (
             <>
               {/* O item mais novo abre a seção em destaque, largo; o resto
@@ -519,8 +586,10 @@ export default async function HomePage({
           */}
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className="rotulo-caps text-primary">{t("faq.rotulo")}</p>
-              <h2 className="titulo-display titulo-secao mt-3">{t("faq.titulo")}</h2>
+              {/* O rótulo "Dúvidas" acima de "Perguntas frequentes" saiu: é
+                  a mesma palavra duas vezes, em dois tamanhos. O título
+                  carrega o próprio peso. */}
+              <h2 className="titulo-display titulo-secao titulo-revela">{t("faq.titulo")}</h2>
               <p className="mt-4 max-w-xs text-muted-foreground">{t("faq.subtitulo")}</p>
             </div>
 
@@ -531,7 +600,15 @@ export default async function HomePage({
                   Movido pra dentro, o alvo passa de 30 pra 70px de altura sem
                   mudar um pixel do desenho. */}
               {perguntasFaq.map((item, i) => (
-                <details key={item.pergunta} className="group border-t border-border/60 last:border-b">
+                // A primeira nasce aberta. Sete perguntas todas fechadas fazem o bloco
+                  // parecer decoração: nada ali promete que vale abrir, e as
+                  // respostas que mais convertem um iniciante estavam atrás do
+                  // primeiro clique que ninguém dá.
+                  <details
+                    key={item.pergunta}
+                    open={i === 0}
+                    className="group border-t border-border/60 last:border-b"
+                  >
                   <summary className="flex cursor-pointer list-none items-start gap-5 py-5 marker:content-none">
                     {/* Número grande em tabular, não selo redondo: dá a
                         cara de índice de revista e some com o "chip". */}
@@ -599,11 +676,14 @@ export default async function HomePage({
 
             <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_auto] lg:gap-16">
               <div className="max-w-2xl">
-                <p className="rotulo-caps flex items-center gap-2 text-primary">
-                  <MessageCircle className="size-4" aria-hidden />
-                  {t("comunidade.rotulo")}
-                </p>
-                <h2 className="titulo-display titulo-secao mt-3">{t("comunidade.titulo")}</h2>
+                {/* "Comunidade" acima de "A comunidade do Quinto Dado" era
+                    a palavra repetida em dois tamanhos. O símbolo do
+                    WhatsApp fica — ele diz algo que o título não diz — e
+                    passa a acompanhar o h2 em vez de encimar um rótulo. */}
+                <h2 className="titulo-display titulo-secao titulo-revela flex items-center gap-3">
+                  <IconeWhatsApp className="size-7 shrink-0 text-primary" />
+                  {t("comunidade.titulo")}
+                </h2>
                 <p className="mt-4 max-w-xl text-lg text-foreground/80">{t("comunidade.corpo")}</p>
 
                 {/* O que a pessoa GANHA, em três linhas curtas. Antes o
@@ -626,7 +706,7 @@ export default async function HomePage({
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: "marca", size: "lg", className: "w-full lg:w-auto" })}
                 >
-                  <MessageCircle className="size-4" aria-hidden />
+                  <IconeWhatsApp className="size-4" />
                   {t("comunidade.cta")}
                 </a>
                 <p className="text-xs text-muted-foreground lg:text-center">{t("comunidade.semCusto")}</p>

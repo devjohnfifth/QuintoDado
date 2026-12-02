@@ -104,7 +104,9 @@ export function Reveal({ children, className }: { children: ReactNode; className
     }
     function aoRolar() {
       clearTimeout(parada);
-      parada = window.setTimeout(conferir, 120);
+      // 60ms, não 120: num flick de celular a janela em que o bloco fica
+      // invisível depois de já ter passado é exatamente esta espera.
+      parada = window.setTimeout(conferir, 60);
     }
     window.addEventListener("scroll", aoRolar, { passive: true });
 

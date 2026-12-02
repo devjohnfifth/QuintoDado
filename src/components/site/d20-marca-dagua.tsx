@@ -17,12 +17,16 @@ export function D20MarcaDagua({ className }: { className?: string }) {
       strokeLinejoin="round"
       className={className}
     >
-      {/* Hexágono externo */}
+      {/*
+        Só o contorno.
+
+        Tinha também a face central e as três arestas até os vértices. O d20
+        do herói (`dado-que-segue.tsx`) perdeu essas linhas quando ganhou o
+        monograma no meio — e o site passou a desenhar o MESMO objeto de
+        duas formas incompatíveis, a 2.000px de distância uma da outra. A
+        marca gráfica do site é uma só; esta é a silhueta dela.
+      */}
       <path d="M50 2 L91.6 26 V74 L50 98 L8.4 74 V26 Z" />
-      {/* Face central */}
-      <path d="M50 26 L71 70 H29 Z" />
-      {/* Arestas que ligam a face aos vértices alternados */}
-      <path d="M50 26 V2 M71 70 L91.6 74 M29 70 L8.4 74" />
     </svg>
   );
 }

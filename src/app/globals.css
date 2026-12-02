@@ -8,7 +8,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-heading: var(--font-heading);
+  /* Aponta pro `--font-display`, não pra si mesmo. `--font-heading:
+     var(--font-heading)` era circular: o utilitário `font-heading` (46 usos
+     no JSX) emitia `font-family: var(--font-heading)`, que não resolvia em
+     lugar nenhum. */
+  --font-heading: var(--font-display);
   --font-display: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -91,19 +95,32 @@
      preenchida. Monocromático de propósito; é um abajur, não um arco-íris.
      Texto em cima dele é escuro (ver `bg-marca`).
 
-     `--qd-gradiente-texto` é a luz CAINDO na sombra: do âmbar ao roxo. Só
-     pra texto grande recortado — o monograma do rodapé e o 404 —, onde a
-     passagem de uma cor pra outra tem espaço pra ser lida. */
+     Havia um segundo, `--qd-gradiente-texto`, pra texto recortado. Saiu
+     junto com o `text-marca` que o consumia: ênfase em texto vem de peso e
+     tamanho, não de gradiente. */
   --qd-gradiente: linear-gradient(140deg, #f2b254, #d4832b 55%, #b9671f);
-  --qd-gradiente-texto: linear-gradient(135deg, #f0ab45, #7a68de);
 
   /* Superfícies empilhadas: fundo < painel < destaque. Quentes de
      propósito — madeira na sombra, não plástico azul. */
   --qd-superficie-1: #141312;
   --qd-superficie-2: #1c1a17;
-  /* Títulos usam a mesma fonte do display. Era a Space Grotesk, que ficava
-     perto demais da Inter pra valer um terceiro download. */
-  --font-heading: var(--font-display);
+  /*
+   * Títulos usam a mesma fonte do display. Era a Space Grotesk, que ficava
+   * perto demais da Inter pra valer um terceiro download.
+   *
+   * O `--font-heading: var(--font-display)` que morava AQUI é o que fazia a
+   * Bricolage nunca aparecer no site. O `next/font` põe `--font-display` no
+   * `<body>`, pela classe de variável — no `:root` ele não existe. Então
+   * `--font-heading` virava o *guaranteed-invalid value*, e pela
+   * especificação do CSS um `var()` inválido ANULA A DECLARAÇÃO INTEIRA em
+   * vez de cair pro próximo item da lista. `titulo-display` perdia o
+   * `font-family` todo e herdava a Inter do corpo.
+   *
+   * Resultado: 32 títulos e 46 usos de `font-heading` renderizando na fonte
+   * de texto, com a Bricolage baixando em toda página sem nunca desenhar um
+   * pixel. Agora a ligação é feita no `@theme inline`, que emite a
+   * referência direta ao `--font-display` e resolve no `<body>`.
+   */
 
   /* Branco quente: branco azulado ao lado de âmbar lê como sujo. */
   --qd-texto: #f2efea;
@@ -242,6 +259,66 @@
   [role="button"] {
     -webkit-touch-callout: none;
   }
+
+  /* ---------------------------------------------------------------------
+   * As superfícies que o navegador desenha.
+   *
+   * Seleção de texto, cursor de digitação, barra de rolagem, controles de
+   * formulário nativos: nada disso foi desenhado aqui, e tudo isso aparece
+   * na tela. Sem tematizar, o site escuro e quente devolve o azul do
+   * sistema no instante em que alguém arrasta sobre um parágrafo — a cor
+   * mais fria possível, no meio de uma paleta que foi escolhida justamente
+   * por não ser azul.
+   *
+   * É o detalhe mais barato que separa página construída de página
+   * montada, e o que mais passa batido.
+   * ------------------------------------------------------------------- */
+
+  /* `color-scheme` é o que faz o navegador entregar as versões escuras dos
+     controles nativos (barra de rolagem, date picker, campos). Sem ele, um
+     `<input type="date">` abre branco no meio do site preto. */
+  :root {
+    color-scheme: dark;
+    accent-color: var(--qd-primaria);
+  }
+
+  ::selection {
+    /* Âmbar baixo em vez do azul do sistema. Texto fica no branco quente:
+       a luz aqui é o realce, não a letra. */
+    background-color: color-mix(in oklch, var(--qd-primaria) 32%, transparent);
+    color: var(--qd-texto);
+  }
+
+  /* O cursor de digitação é a única parte do formulário que pisca — vale a
+     cor da marca. */
+  input,
+  textarea,
+  [contenteditable] {
+    caret-color: var(--qd-primaria);
+  }
+
+  /* A barra de rolagem da página. Fina, nas superfícies quentes, e o polegar
+     clareia no hover como qualquer outro controle. A da trilha continua
+     escondida (ver `.trilha-sem-barra`). */
+  * {
+    scrollbar-color: var(--qd-superficie-2) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 9999px;
+    background-color: var(--qd-superficie-2);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--qd-superficie-2), var(--qd-texto) 14%);
+  }
 }
 
 /*
@@ -279,7 +356,8 @@ select:focus-visible,
 
 /*
  * Marca: o gradiente vive num lugar só. `bg-marca` pra superfície preenchida
- * (avatar, selo, barra de progresso), `text-marca` pra texto recortado.
+ * — e hoje isso é só o botão da ação principal, depois que avatar e selo
+ * saíram da luz (ver `cadeiras-vagas.tsx` e `selo.tsx`).
  *
  * `bg-marca` define a COR DO TEXTO junto, e isso é de propósito. Na paleta
  * nova a superfície da marca é âmbar claro: todo `text-white` que vinha
@@ -293,12 +371,31 @@ select:focus-visible,
   color: var(--primary-foreground);
 }
 
-@utility text-marca {
-  background-image: var(--qd-gradiente-texto);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+/*
+ * `--qd-brasa` existia no CLAUDE.md como "o âmbar apagado: estado
+ * pressionado, brasa" e tinha ZERO usos — token definido e nunca aplicado é
+ * promessa que o sistema não cumpre, e o estado pressionado dos botões de
+ * marca estava sendo feito só com `scale`. Aqui ele finalmente faz o que
+ * foi criado pra fazer: ao apertar, a luz baixa pra brasa.
+ */
+.bg-marca:active {
+  background-image: linear-gradient(140deg, var(--qd-brasa), color-mix(in oklch, var(--qd-brasa), #000 22%));
 }
+
+/*
+ * `text-marca` saiu. Era gradiente recortado em texto, em três lugares: o
+ * "404" em tamanho de herói e o monograma do rodapé.
+ *
+ * No 404 era o caso de livro: numeral gigante em gradiente é decoração sem
+ * significado, e um 404 nem é onde o abajur ilumina — a luz pertence ao
+ * botão de voltar pra home, que é a ação da página. No rodapé o argumento é
+ * outro e chega no mesmo lugar: a 24px um gradiente de duas paradas não
+ * chega a ser percebido como gradiente, só tira contraste, e ele fica
+ * colado na imagem do logo, que já tem o gradiente de verdade.
+ *
+ * Ênfase vem de peso e tamanho. Com os três fora, `--qd-gradiente-texto`
+ * ficou órfão e saiu junto.
+ */
 
 /*
  * Revelar ao rolar — ver `src/components/site/revelar-ao-entrar.tsx`.
@@ -472,10 +569,16 @@ select:focus-visible,
 }
 @utility elevar-hover {
   transform: translateY(-2px);
+  /*
+   * O halo roxo saiu. Roxo é a SOMBRA nesta paleta — usá-lo como luz
+   * emitida no hover inverte a única regra que o sistema tem. O que
+   * sobra é sombra projetada de verdade (com deslocamento e desfoque) e
+   * o fio âmbar da borda, que é o mesmo retorno que o `fio-aceso` dá nos
+   * outros cards: um hover só pra dois formatos de card.
+   */
   box-shadow:
     0 18px 40px -16px rgb(0 0 0 / 80%),
-    0 0 0 1px color-mix(in oklch, var(--qd-primaria) 35%, transparent),
-    0 0 28px -8px color-mix(in oklch, var(--qd-secundaria) 45%, transparent);
+    0 0 0 1px color-mix(in oklch, var(--qd-primaria) 35%, transparent);
 }
 
 /** Brilho de marca atrás de um elemento (topo de página, bloco de destaque). */
@@ -493,7 +596,7 @@ select:focus-visible,
  * Cada degrau da escala abaixo define o seu — quanto maior, mais apertado.
  */
 @utility titulo-display {
-  font-family: var(--font-display), var(--font-heading), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 800;
   line-height: 1.05;
 }
@@ -784,6 +887,46 @@ select:focus-visible,
   }
 }
 
+/*
+ * O mesmo gesto do nome do herói, nos títulos de seção.
+ *
+ * `heroi-revela` descobre o "Quinto Dado" de baixo pra cima com `clip-path`.
+ * Repetir um gesto é metade do que faz um site parecer dirigido em vez de
+ * montado — e esta é a única coisa que as seções não herdavam dele.
+ *
+ * Duas precauções, porque a seção JÁ tem entrada:
+ *
+ * 1. Só o `h2`. O container já desliza (`.revelar`) e os cards já são
+ *    descobertos um a um (`.cascata`). Uma terceira camada no bloco inteiro
+ *    seria exatamente a pilha que a regra "uma entrada por container"
+ *    proíbe; no título é um detalhe dentro de uma entrada que já existe.
+ * 2. Mais rápido que o do herói (520ms contra 820ms). O herói é a abertura
+ *    da página e pode demorar; uma seção que o visitante alcança rolando
+ *    não pode fazê-lo esperar pra ler o título.
+ */
+@keyframes titulo-revela {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .revelar[data-revelar="visivel"] .titulo-revela {
+    animation: titulo-revela 520ms var(--ease-firme) both;
+  }
+  /* Enquanto o bloco não chegou, o título fica escondido junto com ele —
+     senão ele aparece pronto e a varredura nunca é vista. */
+  .revelar[data-revelar="escondido"] .titulo-revela {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
 @keyframes heroi-entra {
   from {
     opacity: 0;
@@ -826,8 +969,19 @@ select:focus-visible,
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/*
+ * A linha que o dado sorteou.
+ *
+ * Começava em ROXO 42% e assentava em âmbar 15% — ou seja, o momento exato
+ * do resultado piscava a cor da sombra antes de acender. É a doutrina de
+ * costas: o resultado do dado é o caso de uso canônico do âmbar, e ele
+ * chegava pela cor do que a luz não alcança.
+ *
+ * Invertido: entra quente e forte, assenta no realce permanente. Um dado
+ * que para de rolar esfria, não esquenta.
+ */
 @keyframes linha-acende {
-  0% { background-color: color-mix(in oklch, var(--qd-secundaria) 42%, transparent); }
+  0% { background-color: color-mix(in oklch, var(--qd-primaria) 55%, transparent); }
   100% { background-color: color-mix(in oklch, var(--qd-primaria) 15%, transparent); }
 }
 

@@ -87,7 +87,7 @@ export function SiteFooter() {
                 alt=""
                 className="size-12 rounded-xl ring-1 ring-border transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3"
               />
-              <span className="titulo-display text-marca text-2xl">Quinto Dado</span>
+              <span className="titulo-display text-2xl text-foreground">Quinto Dado</span>
             </Link>
             <p className="mt-4 max-w-xs leading-relaxed text-muted-foreground">{t("tagline")}</p>
           </div>

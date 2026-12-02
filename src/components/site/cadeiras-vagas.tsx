@@ -18,7 +18,19 @@ function Cadeira({ ocupada, className }: { ocupada: boolean; className: string }
     <svg
       viewBox="0 0 24 28"
       aria-hidden
-      className={`${className} ${ocupada ? "text-primary" : "text-muted-foreground/50"}`}
+      /*
+       * Cadeira ocupada NÃO é âmbar.
+       *
+       * Eram 10 pontos de luz por página marcando exatamente o que o
+       * visitante não pode ter: o lugar que outra pessoa já pegou. A regra
+       * da paleta diz que o âmbar é onde a luz cai — ação, foco, resultado.
+       * Cadeira tomada é o oposto da ação.
+       *
+       * Fica num neutro quente, que ainda lê como "esta tem gente" contra a
+       * vazia, e a luz passa a ser só do NÚMERO ("faltam 2 pra confirmar"),
+       * que é o convite de verdade.
+       */
+      className={`${className} ${ocupada ? "text-foreground/55" : "text-muted-foreground/40"}`}
     >
       <rect
         x="5"
@@ -85,7 +97,10 @@ export function CadeirasVagas({
             {/* Espaço do avatar existe mesmo na vaga livre, pra todas as cadeiras alinharem embaixo. */}
             <span
               className={`relative z-10 -mb-2.5 flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold ${tam.avatar} ${
-                ocupada ? "bg-marca ring-2 ring-card" : "invisible"
+                // `bg-marca` aqui era o MESMO preenchimento do botão
+                // "Entrar na comunidade". Oito bolhas de avatar com a cor
+                // da ação principal é o que fazia o CTA não liderar.
+                ocupada ? "bg-superficie-alta text-foreground ring-2 ring-card" : "invisible"
               }`}
             >
               {jogador?.avatar_url ? (

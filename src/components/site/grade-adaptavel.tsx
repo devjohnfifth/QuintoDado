@@ -23,6 +23,7 @@ export function GradeAdaptavel<T>({
   render,
   colunas = "sm:grid-cols-2 lg:grid-cols-3",
   variante = "cards",
+  temImagem,
   className,
 }: {
   itens: T[];
@@ -31,6 +32,8 @@ export function GradeAdaptavel<T>({
   render: (item: T, destaque: boolean) => ReactNode;
   colunas?: string;
   variante?: "cards" | "lista";
+  /** Diz se o item tem capa de verdade. Sem isso, ele não vira `destaque`. */
+  temImagem?: (item: T) => boolean;
   /** Extras na grade — ex.: `grade-deslocada`, que desce a coluna do meio. */
   className?: string;
 }) {
@@ -68,7 +71,12 @@ export function GradeAdaptavel<T>({
       {itens.map((item, i) => {
         // No trio, o terceiro atravessa as duas colunas e entra em modo
         // destaque (capa à esquerda, texto à direita).
-        const atravessa = tres && i === 2;
+        //
+        // Só que destaque reserva 42% da largura pra ARTE, e com capa
+        // gerada essa metade era gradiente liso num card de ponta a ponta.
+        // Promover ao formato largo um item que não tem imagem é dar o
+        // maior palco do bloco pro único que não tem o que mostrar.
+        const atravessa = tres && i === 2 && (temImagem?.(item) ?? true);
         return (
           <li key={chave(item)} className={atravessa ? "sm:col-span-2" : undefined}>
             {render(item, atravessa)}

@@ -94,8 +94,10 @@
       "eyebrow": "RPG de mesa online e presencial",
       "titulo": "Quinto Dado",
       "subtitulo": "RPG de mesa com o Mestre Quintão: mesas, mapas e material autoral para quem quer viver a história, não só rolar o dado.",
-      "ctaComunidade": "Entrar na comunidade",
+      "ctaComunidade": "Entrar no grupo do WhatsApp",
+      "ctaComunidadeAviso": "Grátis · dá pra sair quando quiser · abre o WhatsApp",
       "ctaMesas": "Ver mesas abertas",
+      "iniciante": "Nunca jogou RPG? Esse é o lugar. Mesa de iniciante, nada pra pagar, e a gente combina antes o que não entra na história.",
       "statMesas": "{n, plural, =0 {Mesas abertas em breve} one {# mesa aberta} other {# mesas abertas}}",
       "statSuplementos": "{n, plural, =0 {Material gratuito} one {# suplemento gratuito} other {# suplementos gratuitos}}",
       "statTabelas": "{n, plural, =0 {Tabelas pra rolar} one {# tabela pra rolar} other {# tabelas pra rolar}}",
@@ -108,6 +110,8 @@
     },
     "eventos": {
       "titulo": "Notícias",
+      "tituloSemEvento": "Novidades",
+      "subtituloSemEvento": "O que saiu por último aqui no Quinto Dado.",
       "subtitulo": "O que está acontecendo no Quinto Dado: eventos e suplementos novos.",
       "verTodos": "Ver eventos",
       "anterior": "Anterior",
@@ -172,7 +176,7 @@
       "semCusto": "Grátis, e dá pra sair quando quiser.",
       "titulo": "A comunidade do Quinto Dado",
       "corpo": "Um grupo no WhatsApp onde eu aviso das mesas novas, solto material antes e a galera combina jogo — de mesa e de tela.",
-      "cta": "Entrar no grupo"
+      "cta": "Entrar no grupo do WhatsApp"
     }
   },
   "Sobre": {
@@ -308,6 +312,7 @@
     "vagaOcupada": "Vaga ocupada",
     "acontece": "Acontece",
     "comeca": "Começa",
+    "desde": "Desde",
     "vagasRestantes": "{preenchidas} de {total} · {n, plural, =0 {sem vaga} one {resta # vaga} other {restam # vagas}}",
     "faltamPraConfirmar": "{n, plural, one {Falta # pra confirmar a mesa} other {Faltam # pra confirmar a mesa}}",
     "candidaturaEnviada": "Candidatura enviada",

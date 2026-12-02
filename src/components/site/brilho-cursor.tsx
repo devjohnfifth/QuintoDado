@@ -20,6 +20,10 @@ export function BrilhoCursor({ cor = "var(--qd-primaria)" }: { cor?: string }) {
     const pai = el?.parentElement;
     if (!el || !pai) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Em tela de toque o efeito nunca dispara (`pointerType !== "mouse"`),
+    // mas o listener era instalado assim mesmo — 12 vezes, num celular, pra
+    // nada. Sai antes de instalar, como o `DadoQueSegue` já fazia.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     function mover(e: PointerEvent) {
       if (e.pointerType !== "mouse" || !el || !pai) return;
@@ -28,7 +32,10 @@ export function BrilhoCursor({ cor = "var(--qd-primaria)" }: { cor?: string }) {
       el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
     }
 
-    pai.addEventListener("pointermove", mover);
+    // `passive`: são 12 destes numa home, um por card. Sem a dica, o
+    // navegador precisa esperar cada handler pra saber se ele vai chamar
+    // `preventDefault`. `trilha-sangrada` e `dado-que-segue` lembraram; este não.
+    pai.addEventListener("pointermove", mover, { passive: true });
     return () => pai.removeEventListener("pointermove", mover);
   }, []);
 

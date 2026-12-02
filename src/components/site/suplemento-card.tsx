@@ -41,20 +41,27 @@ export function SuplementoCard({
           ) : (
             <span />
           )}
-          <Selo tom="solido">{noticia ? t("seloNoticia") : tipo}</Selo>
+          {/* Era `solido` — âmbar chapado, o tratamento mais forte da
+              paleta — pra dizer "Suplemento". Tipo de conteúdo é metadado,
+              e isso acendia a quina de cada um dos nove cards. */}
+          <Selo tom="imagem">{noticia ? t("seloNoticia") : tipo}</Selo>
         </>
       }
     >
       {/* Sem `mt-auto` aqui: quem empurra o bloco pro pé do card é o
           `justify-end` do CardMidia. Os dois juntos separavam o título do
           resto e o texto subia pra cima da arte clara. */}
-      <p
+      {/* `h3`, não `p`. O card de mesa já usava heading; este não, então
+          os nove cards do catálogo não contribuíam cabeçalho nenhum — quem
+          navega por heading no leitor de tela passava direto pela seção
+          inteira e caía nas mesas. */}
+      <h3
         className={`titulo-display leading-tight transition-colors duration-200 ease-[--ease-suave] group-hover:text-primary ${
           destaque ? "titulo-bloco" : "text-xl"
         }`}
       >
         {suplemento.titulo}
-      </p>
+      </h3>
       <p className={`mt-2 text-sm text-foreground/70 ${destaque ? "line-clamp-3" : "line-clamp-2"}`}>
         {suplemento.resumo}
       </p>

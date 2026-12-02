@@ -61,12 +61,30 @@ export function FundoSemImagem({
       "%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0 H40 M0 20 H40 M0 0 V40 M20 0 V40' fill='none' stroke='%23F5F5FA' stroke-width='1' opacity='0.17'/%3E%3C/svg%3E",
   };
 
+  // Qual quina o ícone ocupa, por item. Quatro posições já bastam pra duas
+  // capas vizinhas do mesmo tipo não lerem como a mesma imagem.
+  const quina = Math.round(s * 1000) % 4;
+  const CANTOS = [
+    "-right-[14%] -top-[12%]",
+    "-bottom-[16%] -right-[10%]",
+    "-bottom-[14%] -left-[12%]",
+    "-left-[10%] -top-[14%]",
+  ];
+  const giro = Math.round(s * 50) - 25;
+
   return (
     <div
       aria-hidden
-      className="absolute inset-0 flex items-center justify-center"
+      className="absolute inset-0 overflow-hidden"
       style={{
-        backgroundImage: `linear-gradient(${angulo}deg, color-mix(in oklch, var(--qd-primaria) ${peso}%, transparent), color-mix(in oklch, var(--qd-secundaria) ${peso + 18}%, transparent))`,
+        /*
+         * O gradiente ia do ÂMBAR ao roxo. Na doutrina da paleta isso é de
+         * costas: capa de card é o objeto em que a luz bate, não a fonte
+         * dela — e com nove cards na home isso punha nove retângulos
+         * acesos disputando com o único botão que deveria brilhar.
+         * Agora vai da superfície quente ao roxo: sombra, com temperatura.
+         */
+        backgroundImage: `linear-gradient(${angulo}deg, var(--qd-superficie-2), color-mix(in oklch, var(--qd-secundaria) ${peso}%, transparent))`,
         backgroundColor: "var(--qd-superficie-1)",
         filter: `hue-rotate(${matiz}deg)`,
       }}
@@ -80,7 +98,32 @@ export function FundoSemImagem({
           backgroundImage: `radial-gradient(${Math.round(45 + s * 45)}% ${Math.round(50 + s * 40)}% at ${Math.round(8 + s * 84)}% ${Math.round(6 + s * 78)}%, color-mix(in oklch, var(--qd-secundaria) ${Math.round(32 + s * 30)}%, transparent), transparent 70%)`,
         }}
       />
-      {Icone && <Icone className="relative size-10 text-white/80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]" />}
+      {/*
+        O ícone É a composição, não um adesivo no meio.
+        
+        Eram 40px centralizados, idênticos em posição e tamanho em todos os
+        cards. Com um catálogo que hoje produz dois ícones pro conjunto
+        inteiro, o visitante via três frascos iguais seguidos de cinco
+        espadas iguais: nove retângulos que leem como um placeholder
+        repetido. O argumento de que "o ícone diferencia" só vale se ele
+        tiver tamanho pra ser a silhueta da peça.
+        
+        Agora ele vaza por uma das quatro quinas, girado, grande e em
+        traço fino — vira forma, não emblema. Duas capas do mesmo tipo
+        passam a ter composições diferentes mesmo com o mesmo desenho.
+      */}
+      {Icone && (
+        <Icone
+          strokeWidth={1}
+          className={`absolute ${CANTOS[quina]} size-[78%] text-white/[0.09]`}
+          style={{ transform: `rotate(${giro}deg)` }}
+        />
+      )}
+      {/* O mesmo ícone pequeno e legível continua, pra dizer o tipo. Ele
+          deixou de carregar a composição e passou a ser só a etiqueta. */}
+      {Icone && (
+        <Icone className="absolute bottom-3 right-3 size-5 text-white/55 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]" />
+      )}
     </div>
   );
 }

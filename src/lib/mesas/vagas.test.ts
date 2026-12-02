@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { vagasLivres, mesaLotada, lotadasPorUltimo } from "./vagas";
+import { vagasLivres, mesaLotada, lotadasPorUltimo, filtroAindaAcontece } from "./vagas";
 
 /** Mesa mínima, só com o que a ordenação olha. */
 const m = (titulo: string, vagas_total: number, vagas_preenchidas: number) => ({
@@ -53,5 +53,27 @@ describe("lotadasPorUltimo", () => {
 
   it("aguenta lista vazia", () => {
     expect(lotadasPorUltimo([])).toEqual([]);
+  });
+});
+
+describe("filtroAindaAcontece", () => {
+  // A home mostrou por semanas uma mesa de 22/NOV com o selo COMEÇA, porque
+  // a query ordenava por data ascendente sem piso nenhum. O teste trava as
+  // duas metades da regra: o piso existe, e `em_andamento` escapa dele.
+  it("põe piso na data de início", () => {
+    expect(filtroAindaAcontece("2026-12-01")).toContain("data_inicio.gte.2026-12-01");
+  });
+
+  it("deixa campanha em andamento passar pelo piso", () => {
+    expect(filtroAindaAcontece("2026-12-01")).toContain("status.eq.em_andamento");
+  });
+
+  it("liga as duas metades por OR, não por AND", () => {
+    // Em PostgREST o `.or()` recebe os termos separados por vírgula. Trocar
+    // isso por dois filtros separados seria AND, e aí nenhuma campanha em
+    // andamento apareceria — que é o oposto do que a regra quer.
+    expect(filtroAindaAcontece("2026-12-01")).toBe(
+      "status.eq.em_andamento,data_inicio.gte.2026-12-01",
+    );
   });
 });

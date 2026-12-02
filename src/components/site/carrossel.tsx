@@ -93,7 +93,7 @@ export function Carrossel({ itens }: { itens: { chave: string; conteudo: ReactNo
             onClick={() => irPara(i)}
             aria-label={t("irPara", { n: i + 1 })}
             aria-current={i === ativo}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
+            className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-[--ease-suave] ${
               i === ativo ? "w-6 bg-primary" : "w-1.5 bg-foreground/25"
             }`}
           />
