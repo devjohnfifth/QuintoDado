@@ -118,12 +118,25 @@ export function DadoQueSegue({
       cancelAnimationFrame(quadro);
       x = 0;
       y = 0;
-      // A volta é do CSS, não do rAF: é um movimento com início e fim
-      // conhecidos, e transição é mais barata e interrompível. Mantém o
-      // giro acumulado pra ele assentar onde parou em vez de dar um
-      // tranco de volta ao zero.
+      /*
+       * A volta é do CSS, não do rAF: é um movimento com início e fim
+       * conhecidos, e transição é mais barata e interrompível.
+       *
+       * E o dado volta APRUMADO. Antes ele mantinha o giro acumulado, pra
+       * "assentar onde parou" — o que soava bem no papel e na tela deixava
+       * o hexágono tombado num ângulo qualquer, que é justamente a posição
+       * em que ele não encaixa com nada ao redor. Em repouso ele é peça de
+       * composição, e peça de composição tem um prumo.
+       *
+       * Não volta pra `0` cru: giro vira o múltiplo de 360° mais próximo.
+       * Visualmente é idêntico a zero, mas o caminho é o curto — depois de
+       * duas voltas e meia, ir a `0` desenrolaria 900° de rebobinada, que é
+       * animação punindo quem mexeu o mouse. Assim ele completa ou desfaz
+       * no máximo meia volta e assenta no lugar certo.
+       */
+      giro = Math.round(giro / 360) * 360;
       el.style.transition = "transform 900ms var(--ease-suave)";
-      el.style.transform = `translate3d(0,0,0) rotate(${giro.toFixed(2)}deg) scale(1)`;
+      el.style.transform = `translate3d(0,0,0) rotate(${giro}deg) scale(1)`;
     }
 
     pai.addEventListener("pointermove", mover, { passive: true });

@@ -335,7 +335,7 @@ export default async function HomePage({
           direita: vira ornamento de canto, que é o papel que sobra pra ele
           numa tela de toque.
         */}
-        <DadoQueSegue className="-right-24 top-[3%] -z-10 size-[16rem] sm:-right-16 sm:top-[10%] sm:size-[22rem] lg:-right-10 lg:size-[26rem]" />
+        <DadoQueSegue className="-right-24 top-[3%] -z-10 size-[16rem] sm:-right-10 sm:top-[10%] sm:size-[20rem] lg:right-[4%] lg:top-[12%] lg:size-[24rem]" />
 
         <Container className="pb-10 pt-20 sm:pb-12 sm:pt-24">
           <div className="max-w-3xl">
