@@ -467,7 +467,11 @@
     "jaPaguei": "Já paguei, enviar solicitação",
     "erroNomeCompleto": "Digite seu nome completo.",
     "erroTelefone": "Digite um telefone válido, com DDD.",
-    "telefoneAjuda": "Pra gente conseguir te achar se o comprovante não chegar pelo WhatsApp."
+    "telefoneAjuda": "Pra gente conseguir te achar se o comprovante não chegar pelo WhatsApp.",
+    "gratuito": "Grátis",
+    "garantirGratuito": "Garantir meu lugar",
+    "compraDescricaoGratuita": "Esse ingresso é de graça: é só confirmar seus dados e seu lugar já fica garantido, sem pagamento e sem espera.",
+    "online": "Online"
   },
   "Presencial": {
     "titulo": "RPG de mesa presencial",

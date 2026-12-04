@@ -40,7 +40,7 @@ async function buscarEventos(inicio: number, fim: number): Promise<{ eventos: Ev
   const supabase = await createClient();
   const { data, error, count } = await supabase
     .from("eventos")
-    .select("slug, titulo, subtitulo, cidade_uf, data_inicio, banner_url, evento_ingresso_tipos(preco_centavos)", {
+    .select("slug, titulo, subtitulo, modalidade, cidade_uf, data_inicio, banner_url, evento_ingresso_tipos(preco_centavos)", {
       count: "exact",
     })
     .eq("status", "publicado")
@@ -69,7 +69,7 @@ async function buscarEventosPassados(): Promise<EventoCardData[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("eventos")
-    .select("slug, titulo, subtitulo, cidade_uf, data_inicio, banner_url, evento_ingresso_tipos(preco_centavos)")
+    .select("slug, titulo, subtitulo, modalidade, cidade_uf, data_inicio, banner_url, evento_ingresso_tipos(preco_centavos)")
     .eq("status", "encerrado")
     .order("data_inicio", { ascending: false })
     .limit(6);

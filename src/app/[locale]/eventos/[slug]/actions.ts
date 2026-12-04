@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { statusInicialDoIngresso } from "@/lib/eventos/ingresso";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { meusDadosPessoais } from "@/lib/auth/dados-pessoais";
@@ -19,7 +20,9 @@ const schema = z.object({
     .optional(),
 });
 
-export type ComprarIngressoResult = { ok: true } | { ok: false; error: string };
+/** `gratuito` muda o que a tela diz depois: "já está confirmado" em vez de
+ *  "agora paga o Pix e espera a conferência". */
+export type ComprarIngressoResult = { ok: true; gratuito: boolean } | { ok: false; error: string };
 
 export async function comprarIngressoAction(input: unknown): Promise<ComprarIngressoResult> {
   const parsed = schema.safeParse(input);
@@ -46,7 +49,7 @@ export async function comprarIngressoAction(input: unknown): Promise<ComprarIngr
       .single(),
     supabase
       .from("evento_ingresso_tipos")
-      .select("nome, ativo, quantidade_maxima, ingressos_vendidos_tipo")
+      .select("nome, ativo, quantidade_maxima, ingressos_vendidos_tipo, preco_centavos")
       .eq("id", tipoId)
       .eq("evento_id", eventoId)
       .single(),
@@ -90,9 +93,26 @@ export async function comprarIngressoAction(input: unknown): Promise<ComprarIngr
     }
   }
 
+  /*
+   * Gratuito entra aprovado; pago entra pendente, esperando o Pix.
+   *
+   * O preço vem do BANCO (`tipo.preco_centavos`), nunca do formulário — e a
+   * policy `evento_ingresso_cria` confere a mesma coisa de novo no insert,
+   * então mesmo que esta linha errasse, ninguém entra aprovado sem o tipo
+   * custar zero. Ver `20261204120000_evento_online_e_gratuito.sql`.
+   */
+  const status = statusInicialDoIngresso(tipo.preco_centavos);
+  const gratuito = status === "aprovado";
+
   const { error: ingressoError } = await supabase
     .from("evento_ingressos")
-    .insert({ evento_id: eventoId, tipo_id: tipoId, usuario_id: user.id });
+    .insert({
+      evento_id: eventoId,
+      tipo_id: tipoId,
+      usuario_id: user.id,
+      status,
+      aprovado_em: gratuito ? new Date().toISOString() : null,
+    });
 
   if (ingressoError) {
     if (ingressoError.code === "23505") {
@@ -102,11 +122,15 @@ export async function comprarIngressoAction(input: unknown): Promise<ComprarIngr
     return { ok: false, error: "Não deu pra enviar sua solicitação. Tente de novo em instantes." };
   }
 
-  await notificarAdminsSobreIngressoPendente(eventoId, evento.titulo, tipo.nome, nomeFinal);
+  // Só avisa o admin do que ele precisa fazer. Ingresso gratuito já está
+  // aprovado: notificar aqui encheria a caixa de pendência que não existe.
+  if (!gratuito) {
+    await notificarAdminsSobreIngressoPendente(eventoId, evento.titulo, tipo.nome, nomeFinal);
+  }
 
   revalidatePath(`/eventos/${slug}`);
   revalidatePath("/conta");
-  return { ok: true };
+  return { ok: true, gratuito };
 }
 
 /**

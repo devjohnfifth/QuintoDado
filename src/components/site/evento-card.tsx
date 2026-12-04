@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Calendar, CalendarDays, MapPin } from "lucide-react";
+import { Calendar, CalendarDays, Globe, MapPin } from "lucide-react";
 import { formatBRL } from "@/lib/format";
 import { CardMidia } from "@/components/site/card-midia";
 import { Selo } from "@/components/site/selo";
@@ -8,7 +8,8 @@ export type EventoCardData = {
   slug: string;
   titulo: string;
   subtitulo: string | null;
-  cidade_uf: string;
+  modalidade?: "presencial" | "online" | null;
+  cidade_uf: string | null;
   data_inicio: string;
   banner_url: string | null;
   evento_ingresso_tipos: { preco_centavos: number }[] | null;
@@ -60,9 +61,20 @@ export function EventoCard({
             {data.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
         )}
+        {/* Online não tem cidade: o ícone vira o globo e o texto diz a
+            modalidade. Antes a linha saía vazia ao lado de um pino de mapa. */}
         <p className="flex items-center gap-1.5">
-          <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-          {evento.cidade_uf}
+          {evento.modalidade === "online" ? (
+            <>
+              <Globe className="size-4 shrink-0 text-primary" aria-hidden />
+              {t("online")}
+            </>
+          ) : (
+            <>
+              <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+              {evento.cidade_uf}
+            </>
+          )}
         </p>
       </div>
       {/* Sem `mt-auto`: o `justify-end` do CardMidia já leva o bloco

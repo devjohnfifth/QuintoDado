@@ -17,7 +17,7 @@ export default async function EditarEventoPage({
       supabase
         .from("eventos")
         .select(
-          "titulo, subtitulo, descricao, cidade_uf, local, data_inicio, data_fim, horario_inicio, horario_fim, capacidade_maxima, banner_url",
+          "titulo, subtitulo, descricao, modalidade, cidade_uf, local, data_inicio, data_fim, horario_inicio, horario_fim, capacidade_maxima, banner_url",
         )
         .eq("id", id)
         .maybeSingle(),
@@ -49,7 +49,8 @@ export default async function EditarEventoPage({
     titulo: evento.titulo,
     subtitulo: evento.subtitulo ?? "",
     descricao: evento.descricao,
-    cidadeUf: evento.cidade_uf,
+    modalidade: evento.modalidade ?? "presencial",
+    cidadeUf: evento.cidade_uf ?? "",
     local: evento.local ?? "",
     dataInicio: evento.data_inicio,
     dataFim: evento.data_fim ?? "",

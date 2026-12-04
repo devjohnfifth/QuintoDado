@@ -12,7 +12,9 @@ const tipoSchema = z.object({
   id: z.string().uuid().optional(),
   nome: z.string().trim().min(2, "Nome do ingresso muito curto.").max(60),
   descricao: z.string().trim().max(300).optional(),
-  precoReais: z.coerce.number().min(0.01, "O preço precisa ser maior que zero.").max(99999),
+  // Zero é válido: ingresso gratuito. O piso de 0,01 era o que impedia o
+  // formato que mais traz gente nova — encontro de graça.
+  precoReais: z.coerce.number().min(0, "O preço não pode ser negativo.").max(99999),
   limiteMesas: z.coerce.number().int().min(1).max(99).nullable().optional(),
   quantidadeMaxima: z.coerce.number().int().min(1).max(99999).nullable().optional(),
 });
@@ -40,7 +42,11 @@ const schema = z
     titulo: z.string().trim().min(3, "Título muito curto.").max(120),
     subtitulo: z.string().trim().max(160).optional(),
     descricao: z.string().trim().min(10, "Conte mais sobre o evento.").max(4000),
-    cidadeUf: z.string().trim().min(3, "Informe a cidade.").max(80),
+    modalidade: z.enum(["presencial", "online"]),
+    // Sem piso de tamanho aqui: quem valida é o `.refine` lá embaixo, que
+    // sabe da modalidade. Um `min(3)` fixo recusaria o evento online, que
+    // não tem cidade nenhuma pra informar.
+    cidadeUf: z.string().trim().max(80).optional(),
     local: z.string().trim().max(160).optional(),
     dataInicio: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Data inválida."),
     dataFim: z
@@ -67,6 +73,19 @@ const schema = z
   .refine((d) => d.dataInicio >= hojeNoBrasil(), {
     message: "A data de início não pode ser no passado.",
     path: ["dataInicio"],
+  })
+  // As duas regras do banco, repetidas aqui pra virarem mensagem em vez de
+  // erro de constraint. O banco continua sendo quem garante (ver
+  // 20261204120000_evento_online_e_gratuito.sql).
+  .refine((d) => d.modalidade !== "presencial" || (d.cidadeUf ?? "").trim().length >= 3, {
+    message: "Informe a cidade do evento presencial.",
+    path: ["cidadeUf"],
+  })
+  // Chave Pix só é exigida quando há ingresso pago: evento 100% gratuito
+  // não tem o que receber, e pedir a chave travaria justamente ele.
+  .refine((d) => d.tipos.every((t) => t.precoReais === 0) || (d.chavePix ?? "").trim().length > 0, {
+    message: "Informe a chave Pix: há ingresso pago neste evento.",
+    path: ["chavePix"],
   });
 
 export type EventoActionResult = { ok: true; slug: string } | { ok: false; error: string };
@@ -91,8 +110,12 @@ export async function criarEventoAction(input: unknown): Promise<EventoActionRes
       subtitulo: d.subtitulo || null,
       descricao: d.descricao,
       banner_url: d.bannerUrl || null,
-      cidade_uf: d.cidadeUf,
-      local: d.local || null,
+      modalidade: d.modalidade,
+      // Online zera cidade e local: o check do banco recusa os dois
+      // preenchidos, e um resto de cidade de antes da troca apareceria na
+      // página como se o evento fosse presencial.
+      cidade_uf: d.modalidade === "presencial" ? (d.cidadeUf ?? null) : null,
+      local: d.modalidade === "presencial" ? d.local || null : null,
       data_inicio: d.dataInicio,
       data_fim: d.dataFim || null,
       horario_inicio: d.horarioInicio || null,
@@ -235,8 +258,12 @@ export async function atualizarEventoAction(eventoId: string, input: unknown): P
       subtitulo: d.subtitulo || null,
       descricao: d.descricao,
       banner_url: d.bannerUrl || null,
-      cidade_uf: d.cidadeUf,
-      local: d.local || null,
+      modalidade: d.modalidade,
+      // Online zera cidade e local: o check do banco recusa os dois
+      // preenchidos, e um resto de cidade de antes da troca apareceria na
+      // página como se o evento fosse presencial.
+      cidade_uf: d.modalidade === "presencial" ? (d.cidadeUf ?? null) : null,
+      local: d.modalidade === "presencial" ? d.local || null : null,
       data_inicio: d.dataInicio,
       data_fim: d.dataFim || null,
       horario_inicio: d.horarioInicio || null,

@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatBRL } from "@/lib/format";
+import { ingressoGratuito } from "@/lib/eventos/ingresso";
 import { comprarIngressoAction, dadosPagamentoAction } from "./actions";
 
 export function ComprarIngressoButton({
@@ -49,8 +50,12 @@ export function ComprarIngressoButton({
   const [chavePix, setChavePix] = useState<string | null>(null);
   const [whatsappConfirmacao, setWhatsapp] = useState<string | null>(null);
 
+  // Ingresso de graça não tem Pix pra mostrar nem conferência pra esperar.
+  // A mesma regra que o banco usa pra deixar ele entrar já aprovado.
+  const gratuito = ingressoGratuito(precoCentavos);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open || gratuito) return;
     let cancelado = false;
     dadosPagamentoAction(slug).then((r) => {
       if (cancelado || !r.ok) return;
@@ -60,7 +65,7 @@ export function ComprarIngressoButton({
     return () => {
       cancelado = true;
     };
-  }, [open, slug]);
+  }, [open, slug, gratuito]);
 
   function copiarChave() {
     if (!chavePix) return;
@@ -100,16 +105,18 @@ export function ComprarIngressoButton({
   return (
     <>
       <Button variant="marca" className="w-full" onClick={() => setOpen(true)}>
-        {t("comprar")}
+        {gratuito ? t("garantirGratuito") : t("comprar")}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {tipoNome} — {formatBRL(precoCentavos)}
+              {tipoNome} — {gratuito ? t("gratuito") : formatBRL(precoCentavos)}
             </DialogTitle>
-            <DialogDescription>{t("compraDescricao")}</DialogDescription>
+            <DialogDescription>
+              {gratuito ? t("compraDescricaoGratuita") : t("compraDescricao")}
+            </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">

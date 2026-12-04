@@ -24,7 +24,7 @@ export default async function AdminEventosPage({ searchParams }: { searchParams:
   const [{ data: eventos, error }, { data: pendentes }] = await Promise.all([
     supabase
       .from("eventos")
-      .select("id, slug, titulo, status, cidade_uf, data_inicio, vendas_abertas")
+      .select("id, slug, titulo, status, modalidade, cidade_uf, data_inicio, vendas_abertas")
       .order("criado_em", { ascending: false }),
     supabase.from("evento_ingressos").select("evento_id").eq("status", "pendente"),
   ]);
@@ -109,7 +109,9 @@ export default async function AdminEventosPage({ searchParams }: { searchParams:
                         {evento.titulo}
                       </Link>
                     </td>
-                    <td className="py-3 pr-4 text-muted-foreground">{evento.cidade_uf}</td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      {evento.modalidade === "online" ? "Online" : evento.cidade_uf}
+                    </td>
                     <td className="py-3 pr-4 text-muted-foreground">
                       {new Date(`${evento.data_inicio}T00:00:00`).toLocaleDateString("pt-BR")}
                     </td>

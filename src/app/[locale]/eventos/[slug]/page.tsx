@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Calendar, MapPin, Ticket, Clock, LogIn } from "lucide-react";
+import { Calendar, Globe, MapPin, Ticket, Clock, LogIn } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { meusDadosPessoais } from "@/lib/auth/dados-pessoais";
@@ -28,7 +28,7 @@ async function buscarEvento(slug: string) {
     .select(
       // Sem `chave_pix` e `whatsapp_confirmacao`: são dados de pagamento e
       // saem só pela dadosPagamentoAction, pra quem tem sessão.
-      "id, titulo, subtitulo, descricao, banner_url, cidade_uf, local, data_inicio, data_fim, horario_inicio, horario_fim, capacidade_maxima, ingressos_vendidos, vendas_abertas, status",
+      "id, titulo, subtitulo, descricao, banner_url, modalidade, cidade_uf, local, data_inicio, data_fim, horario_inicio, horario_fim, capacidade_maxima, ingressos_vendidos, vendas_abertas, status",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -123,8 +123,16 @@ export async function generateMetadata({
   const { evento } = resultado;
   // A cidade entra no título e na descrição porque é assim que se procura
   // evento: "evento de RPG em Belo Horizonte", não só pelo nome dele.
-  const title = `${evento.titulo} — evento de RPG em ${evento.cidade_uf} — Quinto Dado`;
-  const description = `${evento.subtitulo || evento.descricao.slice(0, 120)} Evento presencial de RPG de mesa em ${evento.cidade_uf}.`;
+  // O título é o que ranqueia: "evento de RPG em Belo Horizonte" é a busca
+  // que traz gente pro presencial, e não existe equivalente pro online —
+  // ali o que vale é o nome do evento.
+  const online = evento.modalidade === "online";
+  const title = online
+    ? `${evento.titulo} — evento online de RPG — Quinto Dado`
+    : `${evento.titulo} — evento de RPG em ${evento.cidade_uf} — Quinto Dado`;
+  const description = online
+    ? `${evento.subtitulo || evento.descricao.slice(0, 120)} Evento online de RPG de mesa, de qualquer lugar do Brasil.`
+    : `${evento.subtitulo || evento.descricao.slice(0, 120)} Evento presencial de RPG de mesa em ${evento.cidade_uf}.`;
   const imagem = evento.banner_url
     ? [{ url: evento.banner_url, width: 1200, height: 630 }]
     : [{ url: bannerOg.src, width: bannerOg.width, height: bannerOg.height }];
@@ -211,12 +219,21 @@ export default async function EventoDetalhePage({
       : evento.data_inicio,
     endDate: evento.data_fim ?? evento.data_inicio,
     eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: {
-      "@type": "Place",
-      name: evento.local || evento.cidade_uf,
-      address: { "@type": "PostalAddress", addressLocality: evento.cidade_uf, addressCountry: "BR" },
-    },
+    // O schema.org tem tipo próprio pro online, e o Google usa isso pra
+    // decidir se mostra o evento numa busca por cidade. Mandar `Place` com
+    // cidade nula seria dado estruturado inválido.
+    eventAttendanceMode:
+      evento.modalidade === "online"
+        ? "https://schema.org/OnlineEventAttendanceMode"
+        : "https://schema.org/OfflineEventAttendanceMode",
+    location:
+      evento.modalidade === "online"
+        ? { "@type": "VirtualLocation", url: `${site}/eventos/${slug}` }
+        : {
+            "@type": "Place",
+            name: evento.local || evento.cidade_uf,
+            address: { "@type": "PostalAddress", addressLocality: evento.cidade_uf, addressCountry: "BR" },
+          },
     image: evento.banner_url ? [evento.banner_url] : [`${site}${bannerOg.src}`],
     organizer: { "@type": "Organization", name: "Quinto Dado", url: site },
     url: `${site}/eventos/${slug}`,
@@ -314,9 +331,18 @@ export default async function EventoDetalhePage({
             </li>
           )}
           <li className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5">
-            <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-            {evento.local ? `${evento.local} — ` : ""}
-            {evento.cidade_uf}
+            {evento.modalidade === "online" ? (
+              <>
+                <Globe className="size-4 shrink-0 text-primary" aria-hidden />
+                {t("online")}
+              </>
+            ) : (
+              <>
+                <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+                {evento.local ? `${evento.local} — ` : ""}
+                {evento.cidade_uf}
+              </>
+            )}
           </li>
         </ul>
 

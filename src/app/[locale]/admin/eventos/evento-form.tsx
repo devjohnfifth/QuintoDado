@@ -30,6 +30,7 @@ export type EventoExistente = {
   titulo: string;
   subtitulo: string;
   descricao: string;
+  modalidade: "presencial" | "online";
   cidadeUf: string;
   local: string;
   dataInicio: string;
@@ -67,6 +68,12 @@ export function EventoForm({
   const editando = Boolean(eventoId && eventoExistente);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  /* Modalidade em estado, não só no formulário: ela esconde cidade e local
+     na hora, e sem isso o admin preenche endereço num evento online e só
+     descobre que não valia quando o banco recusa. */
+  const [modalidade, setModalidade] = useState<"presencial" | "online">(
+    eventoExistente?.modalidade ?? "presencial",
+  );
   const [erro, setErro] = useState<string | null>(null);
   const [sujo, setSujo] = useState(false);
   const [bannerUrl, setBannerUrl] = useState<string | null>(eventoExistente?.bannerUrl ?? null);
@@ -104,7 +111,8 @@ export function EventoForm({
       titulo: formData.get("titulo"),
       subtitulo: formData.get("subtitulo") || undefined,
       descricao: formData.get("descricao"),
-      cidadeUf: formData.get("cidadeUf"),
+      modalidade,
+      cidadeUf: formData.get("cidadeUf") || undefined,
       local: formData.get("local") || undefined,
       dataInicio: formData.get("dataInicio"),
       dataFim: formData.get("dataFim") || undefined,
@@ -177,30 +185,57 @@ export function EventoForm({
       </SecaoForm>
 
 
-      <SecaoForm titulo="Onde e quando" descricao="Cidade, local, data e horário.">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="cidadeUf">Cidade</Label>
-          <Input
-            id="cidadeUf"
-            name="cidadeUf"
-            required
-            maxLength={80}
-            placeholder="Belo Horizonte - MG"
-            defaultValue={eventoExistente?.cidadeUf}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="local">Local</Label>
-          <Input
-            id="local"
-            name="local"
-            maxLength={160}
-            placeholder="Endereço ou nome do espaço"
-            defaultValue={eventoExistente?.local}
-          />
+      <SecaoForm titulo="Onde e quando" descricao="Modalidade, local, data e horário.">
+      <div className="space-y-2">
+        <Label>Modalidade</Label>
+        <div className="flex flex-wrap gap-2">
+          {(["presencial", "online"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setModalidade(m)}
+              aria-pressed={modalidade === m}
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+                modalidade === m
+                  ? "border-primary/60 bg-primary/15 text-primary"
+                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              {m === "presencial" ? "Presencial" : "Online"}
+            </button>
+          ))}
         </div>
       </div>
+
+      {/* Cidade e local só existem no presencial. No online o banco recusa
+          os dois preenchidos, e um endereço num evento online só confunde
+          quem lê a página. Onde acontece ("no Discord da comunidade") vai na
+          descrição, que é texto livre. */}
+      {modalidade === "presencial" && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="cidadeUf">Cidade</Label>
+            <Input
+              id="cidadeUf"
+              name="cidadeUf"
+              required
+              maxLength={80}
+              placeholder="Belo Horizonte - MG"
+              defaultValue={eventoExistente?.cidadeUf}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="local">Local</Label>
+            <Input
+              id="local"
+              name="local"
+              maxLength={160}
+              placeholder="Endereço ou nome do espaço"
+              defaultValue={eventoExistente?.local}
+            />
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
