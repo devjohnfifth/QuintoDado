@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Calendar, CalendarDays, Globe, MapPin } from "lucide-react";
 import { formatBRL } from "@/lib/format";
+import { ingressoGratuito } from "@/lib/eventos/ingresso";
 import { CardMidia } from "@/components/site/card-midia";
 import { Selo } from "@/components/site/selo";
 
@@ -81,7 +82,9 @@ export function EventoCard({
           inteiro pro pé, e os dois juntos rasgavam o conteúdo em dois. */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         {menorPreco !== null && !encerrado && (
-          <Selo tom="marca">{t("aPartirDe", { preco: formatBRL(menorPreco) })}</Selo>
+          <Selo tom="marca">
+            {ingressoGratuito(menorPreco) ? t("gratuito") : t("aPartirDe", { preco: formatBRL(menorPreco) })}
+          </Selo>
         )}
         {destaque && (
           <span className="text-sm font-medium text-primary transition-transform group-hover:translate-x-0.5">

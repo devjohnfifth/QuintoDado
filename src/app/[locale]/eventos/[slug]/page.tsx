@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { meusDadosPessoais } from "@/lib/auth/dados-pessoais";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { formatBRL } from "@/lib/format";
+import { ingressoGratuito } from "@/lib/eventos/ingresso";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
 import { Container } from "@/components/site/container";
 import { FundoSemImagem } from "@/components/site/card-midia";
@@ -419,7 +420,10 @@ export default async function EventoDetalhePage({
 
                     <span aria-hidden className="my-4 border-t-2 border-dashed border-border/70" />
 
-                    <p className="titulo-display text-4xl text-primary">{formatBRL(tipo.preco_centavos)}</p>
+                    {/* Zero não é "R$ 0,00": isso lê como erro de cadastro. */}
+                    <p className="titulo-display text-4xl text-primary">
+                      {ingressoGratuito(tipo.preco_centavos) ? t("gratuito") : formatBRL(tipo.preco_centavos)}
+                    </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {tipo.limite_mesas ? t("limiteMesas", { n: tipo.limite_mesas }) : t("qualquerMesa")}
                     </p>
@@ -581,7 +585,7 @@ export default async function EventoDetalhePage({
 
       {vendaAtiva && menorPreco !== null && (
         <BarraAcaoMovel
-          rotulo={t("aPartirDe", { preco: formatBRL(menorPreco) })}
+          rotulo={ingressoGratuito(menorPreco) ? t("gratuito") : t("aPartirDe", { preco: formatBRL(menorPreco) })}
           acao={
             <a href="#ingressos" className={buttonVariants({ variant: "marca" })}>
               <Ticket className="size-4" aria-hidden />

@@ -13,6 +13,7 @@ import { SecaoForm } from "../secao-form";
 import { BarraSalvar } from "../barra-salvar";
 import { criarEventoAction, atualizarEventoAction } from "./actions";
 import { MestrePicker, type MestreSelecionado } from "./mestre-picker";
+import { exigeChavePix } from "@/lib/eventos/ingresso";
 
 export type TipoIngressoExistente = {
   id?: string;
@@ -81,6 +82,20 @@ export function EventoForm({
   const [tipos, setTipos] = useState<TipoIngressoExistente[]>(
     eventoExistente?.tipos && eventoExistente.tipos.length > 0 ? eventoExistente.tipos : [{ ...TIPO_VAZIO }],
   );
+  /*
+   * Evento gratuito: um interruptor, não uma inferência de preço.
+   *
+   * Dava pra deduzir "é grátis" de todos os tipos valerem zero, mas aí o
+   * formulário continuaria pedindo preço e chave Pix na tela, e o admin
+   * teria que digitar 0 em cada ingresso pra descobrir que os campos de
+   * pagamento sumiram. Dizer antes é mais curto e mais honesto.
+   *
+   * Na edição, nasce ligado quando o evento já é 100% gratuito — é a mesma
+   * regra do `exigeChavePix`, pra tela e banco não discordarem.
+   */
+  const [eventoGratuito, setEventoGratuito] = useState(
+    eventoExistente ? !exigeChavePix(eventoExistente.tipos.map((t) => Math.round(t.precoReais * 100))) : false,
+  );
   const [imagens, setImagens] = useState<string[]>(eventoExistente?.imagens ?? []);
   const [apoiadores, setApoiadores] = useState<ApoiadorExistente[]>(eventoExistente?.apoiadores ?? []);
   const [atracoes, setAtracoes] = useState<AtracaoExistente[]>(eventoExistente?.atracoes ?? []);
@@ -118,12 +133,18 @@ export function EventoForm({
       dataFim: formData.get("dataFim") || undefined,
       horarioInicio: formData.get("horarioInicio") || undefined,
       horarioFim: formData.get("horarioFim") || undefined,
-      chavePix: formData.get("chavePix") || undefined,
-      whatsappConfirmacao: formData.get("whatsappConfirmacao") || undefined,
+      // Gratuito não manda chave nem WhatsApp de confirmação: não há o que
+      // confirmar, e um resto de chave de antes do interruptor apareceria
+      // pra quem pegasse ingresso, como se houvesse algo a pagar.
+      chavePix: eventoGratuito ? undefined : formData.get("chavePix") || undefined,
+      whatsappConfirmacao: eventoGratuito ? undefined : formData.get("whatsappConfirmacao") || undefined,
       capacidadeMaxima: formData.get("capacidadeMaxima") || undefined,
       bannerUrl,
       publicarAgora,
-      tipos,
+      // Zera na saída, não no estado: assim quem desligar o interruptor
+      // recupera os preços que tinha digitado, em vez de achar que o
+      // formulário os apagou.
+      tipos: eventoGratuito ? tipos.map((t) => ({ ...t, precoReais: 0 })) : tipos,
       imagens: imagens.map((url) => ({ url })),
       apoiadores: apoiadores
         .filter((a) => a.nome.trim() && a.logoUrl)
@@ -280,7 +301,27 @@ export function EventoForm({
       </SecaoForm>
 
 
-      <SecaoForm titulo="Ingressos e pagamento" descricao="Tipos de ingresso e por onde o pagamento é confirmado.">
+      <SecaoForm titulo="Ingressos" descricao="Quem entra, quanto custa e por onde o pagamento é confirmado.">
+      {/* O interruptor vem ANTES de tudo: é ele que decide se o resto desta
+          seção existe. Pedir preço e chave Pix pra depois escondê-los seria
+          fazer o admin preencher o que vai ser jogado fora. */}
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/40">
+        <input
+          type="checkbox"
+          checked={eventoGratuito}
+          onChange={(e) => setEventoGratuito(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-[var(--qd-primaria)]"
+        />
+        <span className="space-y-1">
+          <span className="block text-sm font-medium">Evento gratuito</span>
+          <span className="block text-xs text-muted-foreground">
+            Sem preço e sem chave Pix. Quem pegar ingresso entra já confirmado, na hora, sem passar
+            pela sua fila de aprovação.
+          </span>
+        </span>
+      </label>
+
+      {!eventoGratuito && (
       <div className="space-y-3 rounded-xl border border-border p-4">
         <p className="text-sm font-medium">Confirmação de pagamento</p>
         <p className="text-xs text-muted-foreground">
@@ -304,6 +345,7 @@ export function EventoForm({
           </div>
         </div>
       </div>
+      )}
 
       <div className="space-y-3 rounded-xl border border-border p-4">
         <div className="flex items-center justify-between">
@@ -350,6 +392,11 @@ export function EventoForm({
               onChange={(e) => alterarTipo(i, "descricao", e.target.value)}
             />
             <div className="flex gap-3">
+              {/* No evento gratuito o campo some: não há preço a definir, e
+                  um "0" cinza em cada ingresso só pede pra alguém digitar
+                  por cima. Dentro de evento pago ele aceita zero — é assim
+                  que se faz cortesia no meio de ingressos cobrados. */}
+              {!eventoGratuito && (
               <div className="max-w-[160px] space-y-1">
                 <Label htmlFor={`tipo-preco-${i}`} className="text-xs text-muted-foreground">
                   Preço (R$)
@@ -357,13 +404,17 @@ export function EventoForm({
                 <Input
                   id={`tipo-preco-${i}`}
                   type="number"
-                  min={0.01}
+                  min={0}
                   step="0.01"
                   required
-                  value={t.precoReais || ""}
+                  placeholder="0 = cortesia"
+                  // `?? ""` e não `|| ""`: com `||`, digitar 0 caía no vazio
+                  // e o campo se recusava a mostrar um ingresso de cortesia.
+                  value={t.precoReais ?? ""}
                   onChange={(e) => alterarTipo(i, "precoReais", Number(e.target.value))}
                 />
               </div>
+              )}
               <div className="max-w-[200px] space-y-1">
                 <Label htmlFor={`tipo-limite-${i}`} className="text-xs text-muted-foreground">
                   Mesas inclusas (opcional)
