@@ -296,7 +296,9 @@
     "saindo": "Saindo...",
     "sairConfirmar": "Sim, sair da mesa",
     "respostasObrigatorias": "Preencha todas as respostas obrigatórias.",
-    "escolhaUmaOpcao": "Escolha uma opção"
+    "escolhaUmaOpcao": "Escolha uma opção",
+    "verCandidaturas": "Ver candidaturas",
+    "verCandidaturasPendentes": "{n, plural, one {# candidatura esperando} other {# candidaturas esperando}}"
   },
   "MesaCard": {
     "favorito": "Favorito",

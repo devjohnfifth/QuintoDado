@@ -9,6 +9,7 @@ import { meusDadosPessoais } from "@/lib/auth/dados-pessoais";
 import { SITE_LINKS } from "@/lib/site-links";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { mesaVisivelParaODono } from "@/lib/mesas/cancelamento";
+import { INSCRICAO_PENDENTE } from "@/lib/mesas/vagas";
 import { Container } from "@/components/site/container";
 import { EstadoVazio } from "@/components/site/estado-vazio";
 import { PerfilSection } from "@/components/site/perfil-section";
@@ -149,6 +150,32 @@ export default async function ContaPage({
       .order("criado_em", { ascending: false }),
   ]);
 
+  /*
+   * Quantas candidaturas esperam decisão, por mesa.
+   *
+   * Uma consulta só pras mesas todas, não uma por card: a lista pode ter
+   * dezenas de mesas e N+1 aqui seria sentido na hora de abrir a conta.
+   *
+   * O botão "Candidaturas" era idêntico em toda mesa — nada dizia onde
+   * havia gente esperando, então a lista não ajudava a decidir onde clicar
+   * e a notificação acabava sendo o único caminho prático.
+   */
+  const pendentesPorMesa = new Map<string, number>();
+  const idsDasMesas = (mesasCriadas ?? []).map((m) => m.id);
+  if (idsDasMesas.length > 0) {
+    const { data: inscricoes, error } = await supabase
+      .from("inscricoes")
+      .select("mesa_id, status")
+      .in("mesa_id", idsDasMesas);
+    // Sem contador é pior que com; sem a página é muito pior. Degrada.
+    if (error) console.error("[conta] erro ao contar candidaturas:", error.message);
+    for (const i of inscricoes ?? []) {
+      if ((INSCRICAO_PENDENTE as readonly string[]).includes(i.status)) {
+        pendentesPorMesa.set(i.mesa_id, (pendentesPorMesa.get(i.mesa_id) ?? 0) + 1);
+      }
+    }
+  }
+
   // Mesa cancelada fica na lista por um dia — tempo de o mestre ver que o
   // cancelamento pegou — e depois some, pra não entulhar a conta com mesa que
   // não existe mais. O filtro é aqui e não na query porque a lista precisa
@@ -253,11 +280,21 @@ export default async function ContaPage({
                         {/* Vale pras duas modalidades: o mestre publica mesa
                             online também. Editar fica de fora quando o site é
                             quem cobra — essa é do admin, e a tela recusaria. */}
+                        {/* Com gente esperando, o botão deixa de ser
+                            secundário: vira a luz da linha e carrega o
+                            número. É o que faz a lista dizer onde clicar. */}
                         <Link
                           href={`/mesas/candidaturas/${mesa.id}`}
-                          className={buttonVariants({ variant: "outline", size: "sm", className: "rounded-full" })}
+                          className={buttonVariants({
+                            variant: (pendentesPorMesa.get(mesa.id) ?? 0) > 0 ? "marca" : "outline",
+                            size: "sm",
+                            className: "rounded-full",
+                          })}
                         >
                           {t("candidaturasDaMesa")}
+                          {(pendentesPorMesa.get(mesa.id) ?? 0) > 0 && (
+                            <span className="ms-1.5 tabular-nums">{pendentesPorMesa.get(mesa.id)}</span>
+                          )}
                         </Link>
                         {!mesa.cobranca_gerenciada_pelo_site && (
                           <Link

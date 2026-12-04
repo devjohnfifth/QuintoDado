@@ -10,6 +10,7 @@ import {
   Clock,
   ExternalLink,
   Globe,
+  Inbox,
   LogIn,
   MapPin,
   Repeat,
@@ -27,6 +28,7 @@ import { BarraAcaoMovel } from "@/components/site/barra-acao-movel";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { minhaIdade } from "@/lib/auth/dados-pessoais";
+import { contarPendentes } from "@/lib/mesas/vagas";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { formatBRL } from "@/lib/format";
 import { SairDaMesaButton } from "./sair-da-mesa-button";
@@ -142,13 +144,35 @@ async function buscarMesa(slug: string) {
     idadeInsuficiente = limite > 0 && idade < limite;
   }
 
+  const ehMestre = Boolean(user && user.id === mesaTyped.mestre_id);
+
+  /*
+   * Quantas candidaturas esperam decisão — só pro dono da mesa.
+   *
+   * A consulta só roda pra ele: pra qualquer outra pessoa é informação que
+   * não é dela, e a RLS recusaria de todo jeito. O número existe porque,
+   * sem ele, o mestre não tem como saber que tem gente esperando a não ser
+   * pela notificação — que é efêmera. Marcou como lida, acabou a porta.
+   */
+  let candidaturasPendentes = 0;
+  if (ehMestre) {
+    const { data: inscricoesDaMesa, error } = await supabase
+      .from("inscricoes")
+      .select("status")
+      .eq("mesa_id", mesa.id);
+    // Erro aqui não derruba a página: o mestre perde o contador, não a mesa.
+    if (error) console.error("[mesa] erro ao contar candidaturas:", error.message);
+    candidaturasPendentes = contarPendentes(inscricoesDaMesa);
+  }
+
   return {
     mesa: mesaTyped,
     perguntas: perguntas ?? [],
     logado: Boolean(user),
     inscricao,
     idadeInsuficiente,
-    ehMestre: Boolean(user && user.id === mesaTyped.mestre_id),
+    ehMestre,
+    candidaturasPendentes,
     ingressoEventoAprovado,
   };
 }
@@ -191,7 +215,8 @@ export default async function MesaDetalhePage({
 
   const resultado = await buscarMesa(slug);
   if (!resultado) notFound();
-  const { mesa, perguntas, logado, inscricao, idadeInsuficiente, ehMestre, ingressoEventoAprovado } = resultado;
+  const { mesa, perguntas, logado, inscricao, idadeInsuficiente, ehMestre, candidaturasPendentes, ingressoEventoAprovado } =
+    resultado;
 
   const dataFormatada = new Date(`${mesa.data_inicio}T${mesa.horario_inicio}`).toLocaleDateString(
     "pt-BR",
@@ -278,7 +303,25 @@ export default async function MesaDetalhePage({
       <ExternalLink className="size-4" aria-hidden />
       {siteExterno ? t("garantirVagaEm", { site: siteExterno }) : t("garantirVaga")}
     </a>
-  ) : ehMestre ? null : !logado ? (
+  ) : ehMestre ? (
+    /*
+     * O dono da mesa não tinha ação nenhuma aqui — `ehMestre` caía em
+     * `null`, e esta é a página pra onde ele vai naturalmente quando quer
+     * mexer na própria mesa. O caminho pras candidaturas existia só em
+     * `/conta`, atrás do menu do avatar, e na prática o mestre só chegava
+     * nelas pela notificação. Notificação é efêmera: marcou como lida, a
+     * candidatura ficou sem porta.
+     */
+    <Link
+      href={`/mesas/candidaturas/${mesa.id}`}
+      className={buttonVariants({ variant: "marca", size: "lg", className: "w-full" })}
+    >
+      <Inbox className="size-4" aria-hidden />
+      {candidaturasPendentes > 0
+        ? t("verCandidaturasPendentes", { n: candidaturasPendentes })
+        : t("verCandidaturas")}
+    </Link>
+  ) : !logado ? (
     <Link
       href={{ pathname: "/entrar", query: { next: `/mesas/${slug}` } }}
       className={buttonVariants({ variant: "marca", size: "lg", className: "w-full" })}

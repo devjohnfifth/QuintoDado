@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Dices, Info, Menu, MapPin, CalendarDays } from "lucide-react";
+import { BookOpen, Dices, Info, Menu, MapPin, CalendarDays, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -77,8 +77,25 @@ export function MobileNav({ logado }: { logado: boolean }) {
             );
           })}
         </nav>
-        {!logado && (
-          <SheetFooter>
+        <SheetFooter>
+          {logado ? (
+            /*
+             * Logado, a gaveta não oferecia NADA — nem a conta.
+             *
+             * No desktop a conta mora no menu do avatar, que no celular fica
+             * fora da gaveta. Resultado: quem estava logado no telefone não
+             * tinha caminho nenhum pra `/conta`, e portanto nenhum pras
+             * candidaturas das próprias mesas, a não ser pela notificação.
+             */
+            <Link
+              href="/conta"
+              onClick={() => setAberto(false)}
+              className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}
+            >
+              <UserRound className="size-4" aria-hidden />
+              {t("minhaConta")}
+            </Link>
+          ) : (
             <Link
               href="/entrar"
               onClick={() => setAberto(false)}
@@ -86,8 +103,8 @@ export function MobileNav({ logado }: { logado: boolean }) {
             >
               {t("entrar")}
             </Link>
-          </SheetFooter>
-        )}
+          )}
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

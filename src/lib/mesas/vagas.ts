@@ -60,3 +60,19 @@ export function lotadasPorUltimo<T extends MesaComVagas>(mesas: T[]): T[] {
 export function filtroAindaAcontece(hoje: string): string {
   return `status.eq.em_andamento,data_inicio.gte.${hoje}`;
 }
+
+/**
+ * Status de inscrição que ainda esperam uma decisão do mestre.
+ *
+ * Mora aqui, e não numa constante solta em cada tela, porque três lugares
+ * precisam concordar sobre o que é "pendente": a lista de candidaturas, o
+ * contador na página da mesa e o contador em `/conta`. Se divergirem, o
+ * mestre vê "2 esperando" num lugar e três linhas no outro — e para de
+ * confiar no número.
+ */
+export const INSCRICAO_PENDENTE = ["candidatura_enviada", "aguardando_pagamento", "pago_em_analise"] as const;
+
+/** Quantas candidaturas desta lista ainda esperam decisão. */
+export function contarPendentes(inscricoes: { status: string }[] | null | undefined): number {
+  return (inscricoes ?? []).filter((i) => (INSCRICAO_PENDENTE as readonly string[]).includes(i.status)).length;
+}

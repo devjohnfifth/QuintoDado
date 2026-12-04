@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { INSCRICAO_PENDENTE } from "@/lib/mesas/vagas";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -28,7 +29,8 @@ const STATUS_CHAVE: Record<string, string> = {
   concluida: "statusConcluida",
 };
 
-const PENDENTES = ["candidatura_enviada", "aguardando_pagamento", "pago_em_analise"];
+// A definição é compartilhada: ver `INSCRICAO_PENDENTE` em `lib/mesas/vagas`.
+const PENDENTES = INSCRICAO_PENDENTE as readonly string[];
 
 export default async function MinhasCandidaturasPage({
   params,
