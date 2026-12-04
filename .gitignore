@@ -49,3 +49,7 @@ next-env.d.ts
 # em ~/.claude/skills — aqui dentro só sobra a cópia do instalador.
 .agents/
 skills-lock.json
+
+# Scripts descartáveis de verificação (criam dado de teste no banco e são
+# apagados depois). Já escapou um pro repositório uma vez.
+scripts/_tmp-*.cjs
