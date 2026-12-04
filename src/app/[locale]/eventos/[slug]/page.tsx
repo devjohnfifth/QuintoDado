@@ -464,7 +464,12 @@ export default async function EventoDetalhePage({
                           className={buttonVariants({ variant: "marca", className: "w-full" })}
                         >
                           <LogIn className="size-4" aria-hidden />
-                          {t("entrarPraComprar")}
+                          {/* "Comprar" num ingresso de graça promete uma
+                              cobrança que não existe — e é o primeiro texto
+                              que quem não tem conta lê. */}
+                          {ingressoGratuito(tipo.preco_centavos)
+                            ? t("entrarPraParticipar")
+                            : t("entrarPraComprar")}
                         </Link>
                       ) : (
                         <ComprarIngressoButton

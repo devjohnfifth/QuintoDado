@@ -144,7 +144,9 @@ export function ComprarIngressoButton({
                   maxLength={20}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {t("telefoneAjuda")}
+                  {/* O motivo de pedir o telefone é outro quando não há
+                      comprovante nenhum pra chegar. */}
+                  {gratuito ? t("telefoneAjudaGratuita") : t("telefoneAjuda")}
                 </p>
               </div>
             )}
@@ -193,7 +195,10 @@ export function ComprarIngressoButton({
 
           <DialogFooter>
             <Button variant="marca" disabled={pending} onClick={confirmar} className="w-full">
-              {pending ? t("enviando") : t("jaPaguei")}
+              {/* "Já paguei, enviar solicitação" num ingresso de graça diz
+                  à pessoa que ela devia ter pago alguma coisa — e que ainda
+                  vai esperar alguém analisar. Nenhum dos dois acontece. */}
+              {pending ? t("enviando") : gratuito ? t("participar") : t("jaPaguei")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -472,7 +472,10 @@
     "garantirGratuito": "Garantir meu lugar",
     "compraDescricaoGratuita": "Esse ingresso é de graça: é só confirmar seus dados e seu lugar já fica garantido, sem pagamento e sem espera.",
     "online": "Online",
-    "horarioPorDia": "{horario} (todos os dias)"
+    "horarioPorDia": "{horario} (todos os dias)",
+    "participar": "Participar",
+    "telefoneAjudaGratuita": "Pra gente conseguir te avisar se alguma coisa mudar no evento.",
+    "entrarPraParticipar": "Entrar pra participar"
   },
   "Presencial": {
     "titulo": "RPG de mesa presencial",
