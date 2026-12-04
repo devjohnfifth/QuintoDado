@@ -413,11 +413,11 @@
   },
   "Eventos": {
     "metaTitulo": "Eventos de RPG de mesa — Quinto Dado",
-    "metaDescricao": "Encontros presenciais de RPG de mesa organizados pelo Quinto Dado: várias mesas no mesmo dia, sorteios e comunidade.",
+    "metaDescricao": "Encontros de RPG de mesa organizados pelo Quinto Dado, presenciais e online: várias mesas no mesmo dia, sorteios e comunidade.",
     "titulo": "Eventos",
-    "subtitulo": "Encontros presenciais de RPG de mesa organizados pelo Quinto Dado.",
+    "subtitulo": "Encontros de RPG de mesa organizados pelo Quinto Dado — presenciais e online.",
     "vazioTitulo": "Nenhum evento aberto agora",
-    "vazioCorpo": "O próximo encontro presencial ainda não tem data pública. Quando abrir, quem está no grupo do WhatsApp fica sabendo primeiro — normalmente antes de o ingresso aparecer aqui.",
+    "vazioCorpo": "O próximo encontro ainda não tem data pública. Quando abrir, quem está no grupo do WhatsApp fica sabendo primeiro — normalmente antes de o ingresso aparecer aqui.",
     "selo": "Evento",
     "aPartirDe": "A partir de {preco}",
     "verEvento": "Ver evento",
@@ -471,7 +471,8 @@
     "gratuito": "Grátis",
     "garantirGratuito": "Garantir meu lugar",
     "compraDescricaoGratuita": "Esse ingresso é de graça: é só confirmar seus dados e seu lugar já fica garantido, sem pagamento e sem espera.",
-    "online": "Online"
+    "online": "Online",
+    "horarioPorDia": "{horario} (todos os dias)"
   },
   "Presencial": {
     "titulo": "RPG de mesa presencial",

@@ -9,6 +9,13 @@ import { meusDadosPessoais } from "@/lib/auth/dados-pessoais";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { formatBRL } from "@/lib/format";
 import { ingressoGratuito } from "@/lib/eventos/ingresso";
+import {
+  temVariosDias,
+  periodoPorExtenso,
+  pedacosDoAdesivo,
+  horarioDoEvento,
+  periodoParaJsonLd,
+} from "@/lib/eventos/periodo";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
 import { Container } from "@/components/site/container";
 import { FundoSemImagem } from "@/components/site/card-midia";
@@ -172,21 +179,19 @@ export default async function EventoDetalhePage({
     telefoneAtual,
   } = resultado;
 
-  const dataObj = new Date(`${evento.data_inicio}T00:00:00`);
-  const dataFormatada = dataObj.toLocaleDateString("pt-BR", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-  // Pedaços soltos pro bloco de calendário desenhado na capa.
-  const semPonto = (txt: string) => txt.replace(".", "");
-  const diaNumero = dataObj.toLocaleDateString("pt-BR", { day: "2-digit" });
-  const mesCurto = semPonto(dataObj.toLocaleDateString("pt-BR", { month: "short" }));
-  const diaSemanaCurto = semPonto(dataObj.toLocaleDateString("pt-BR", { weekday: "short" }));
-  const horario = evento.horario_inicio
-    ? `${evento.horario_inicio.slice(0, 5)}${evento.horario_fim ? `–${evento.horario_fim.slice(0, 5)}` : ""}`
-    : null;
+  /*
+   * O período inteiro, não só o primeiro dia.
+   *
+   * Isto aqui montava a data à mão a partir de `data_inicio` e ignorava
+   * `data_fim` — que existia no banco e só chegava ao JSON-LD. Um evento de
+   * 12 a 14 de dezembro aparecia como "12 DEZ" no adesivo da capa e como
+   * "sábado, 12 de dezembro" na linha de informações, nos dois casos como
+   * se durasse um dia. Ver `lib/eventos/periodo`.
+   */
+  const variosDias = temVariosDias(evento.data_inicio, evento.data_fim);
+  const dataFormatada = periodoPorExtenso(evento.data_inicio, evento.data_fim);
+  const adesivo = pedacosDoAdesivo(evento.data_inicio, evento.data_fim);
+  const horario = horarioDoEvento(evento.horario_inicio, evento.horario_fim, variosDias);
   const esgotado = Boolean(evento.capacidade_maxima && evento.ingressos_vendidos >= evento.capacidade_maxima);
   const menorPreco = tipos.length > 0 ? Math.min(...tipos.map((tp) => tp.preco_centavos)) : null;
   // Botão do topo e barra fixa do celular só quando dá pra comprar de fato.
@@ -215,10 +220,9 @@ export default async function EventoDetalhePage({
     "@type": "Event",
     name: evento.titulo,
     description: evento.subtitulo || evento.descricao.slice(0, 300),
-    startDate: evento.horario_inicio
-      ? `${evento.data_inicio}T${evento.horario_inicio}`
-      : evento.data_inicio,
-    endDate: evento.data_fim ?? evento.data_inicio,
+    // O `endDate` era `data_fim` sem hora nenhuma, que o Google lê como
+    // meia-noite — seis horas a mais num evento que acaba às 18h.
+    ...periodoParaJsonLd(evento.data_inicio, evento.data_fim, evento.horario_inicio, evento.horario_fim),
     eventStatus: "https://schema.org/EventScheduled",
     // O schema.org tem tipo próprio pro online, e o Google usa isso pra
     // decidir se mostra o evento numa busca por cidade. Mandar `Place` com
@@ -286,9 +290,16 @@ export default async function EventoDetalhePage({
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="flex min-w-0 items-end gap-5">
               <div className="painel-alto flex size-20 shrink-0 flex-col items-center justify-center rounded-2xl sm:size-24">
-                <span className="rotulo-caps text-muted-foreground">{diaSemanaCurto}</span>
-                <span className="titulo-display text-3xl text-primary sm:text-4xl">{diaNumero}</span>
-                <span className="rotulo-caps text-muted-foreground">{mesCurto}</span>
+                {/* `topo` é null em evento de vários dias: dia da semana não
+                    se aplica a três dias diferentes. E o número vira o
+                    intervalo, então encolhe pra caber. */}
+                {adesivo.topo && <span className="rotulo-caps text-muted-foreground">{adesivo.topo}</span>}
+                <span
+                  className={`titulo-display text-primary ${variosDias ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}
+                >
+                  {adesivo.destaque}
+                </span>
+                <span className="rotulo-caps text-muted-foreground">{adesivo.base}</span>
               </div>
               <div className="min-w-0">
                 {/* Diz logo de cara que já passou: quem chega pelo Google num
@@ -328,7 +339,9 @@ export default async function EventoDetalhePage({
           {horario && (
             <li className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5">
               <Clock className="size-4 shrink-0 text-primary" aria-hidden />
-              {horario}
+              {/* Em vários dias o horário é a janela de CADA dia. Sem
+                  dizer isso, "10:00–18:00" lê como evento de uma tarde. */}
+              {horario.porDia ? t("horarioPorDia", { horario: horario.texto }) : horario.texto}
             </li>
           )}
           <li className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5">

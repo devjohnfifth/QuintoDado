@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Calendar, CalendarDays, Globe, MapPin } from "lucide-react";
 import { formatBRL } from "@/lib/format";
 import { ingressoGratuito } from "@/lib/eventos/ingresso";
+import { periodoCurto, periodoPorExtenso } from "@/lib/eventos/periodo";
 import { CardMidia } from "@/components/site/card-midia";
 import { Selo } from "@/components/site/selo";
 
@@ -12,6 +13,9 @@ export type EventoCardData = {
   modalidade?: "presencial" | "online" | null;
   cidade_uf: string | null;
   data_inicio: string;
+  /* O card não pedia `data_fim` ao banco, então nem tinha como saber que o
+     evento durava mais de um dia — mostrava "12 dez" e pronto. */
+  data_fim?: string | null;
   banner_url: string | null;
   evento_ingresso_tipos: { preco_centavos: number }[] | null;
 };
@@ -29,7 +33,7 @@ export function EventoCard({
   const t = useTranslations("Eventos");
   const precos = (evento.evento_ingresso_tipos ?? []).map((tp) => tp.preco_centavos);
   const menorPreco = precos.length > 0 ? Math.min(...precos) : null;
-  const data = new Date(`${evento.data_inicio}T00:00:00`);
+
 
   return (
     <CardMidia
@@ -40,7 +44,7 @@ export function EventoCard({
       selosImagem={
         <>
           <Selo tom="imagem" icone={Calendar}>
-            {data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+            {periodoCurto(evento.data_inicio, evento.data_fim)}
           </Selo>
           <Selo tom={encerrado ? "neutro" : "solido"}>
             {encerrado ? t("seloEncerrado") : t("selo")}
@@ -59,7 +63,9 @@ export function EventoCard({
         {destaque && (
           <p className="flex items-center gap-1.5">
             <Calendar className="size-4 shrink-0 text-primary" aria-hidden />
-            {data.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}
+            <span className="first-letter:uppercase">
+              {periodoPorExtenso(evento.data_inicio, evento.data_fim)}
+            </span>
           </p>
         )}
         {/* Online não tem cidade: o ícone vira o globo e o texto diz a

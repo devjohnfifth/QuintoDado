@@ -98,7 +98,9 @@ async function buscarEventosAbertos(): Promise<EventoNoticia[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("eventos")
-    .select("slug, titulo, subtitulo, cidade_uf, data_inicio, banner_url, criado_em, evento_ingresso_tipos(preco_centavos)")
+    .select(
+      "slug, titulo, subtitulo, modalidade, cidade_uf, data_inicio, data_fim, banner_url, criado_em, evento_ingresso_tipos(preco_centavos)",
+    )
     .eq("status", "publicado")
     .order("data_inicio", { ascending: true })
     .limit(6);
