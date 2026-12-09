@@ -47,8 +47,22 @@ export function Sessoes({
     });
   }
 
+  /*
+   * A coluna encolhe, o texto não.
+   *
+   * O resumo de sessão parava em 68ch dentro de um card de 1200px e
+   * sobrava metade do card vazia — lia como defeito. A saída óbvia seria
+   * soltar o texto pra largura toda, mas a conta desmente: 1200px dão 146
+   * caracteres por linha, que é o mesmo problema de 151 que o
+   * `DescricaoMarkdown` foi criado pra resolver.
+   *
+   * Então quem cede é a coluna. Registro de sessão é documento, e
+   * documento tem coluna — é o que Notion, Linear e qualquer editor fazem
+   * numa tela larga. Com `max-w-4xl` o card tem ~900px, o texto o preenche
+   * de ponta a ponta e a linha fica em ~100 caracteres.
+   */
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl space-y-4">
       {podeCriar ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="marca" onClick={criar} disabled={pendente}>
@@ -229,9 +243,12 @@ function CartaoSessao({
           </div>
         </div>
       ) : (
+        // `largura="total"`: aqui quem define a coluna de leitura é o card,
+        // que a lista já estreitou pra ~900px. Com o padrão de 68ch sobrava
+        // vazio à direita dentro do próprio card.
         sessao.resumo_md && (
           <div className="mt-3">
-            <DescricaoMarkdown texto={sessao.resumo_md} />
+            <DescricaoMarkdown texto={sessao.resumo_md} largura="total" />
           </div>
         )
       )}
