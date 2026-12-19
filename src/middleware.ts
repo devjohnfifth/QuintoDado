@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
+import { temCookieDeSessao } from "./lib/supabase/tem-sessao";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
@@ -23,6 +24,20 @@ export async function middleware(request: NextRequest) {
       );
       avisouSupabaseAusente = true;
     }
+    return response;
+  }
+
+  /*
+   * Visitante sem cookie de sessão não tem sessão pra renovar, e perguntar
+   * isso ao Supabase é uma ida à rede de 0,6–0,9s — na frente de TODA
+   * resposta, porque o middleware roda antes da página começar a renderizar.
+   *
+   * A maior parte do público do site nunca logou (o objetivo da fase é
+   * justamente atrair gente nova), e cada <Link> que o Next pré-carrega
+   * passa por aqui também. Era o maior custo fixo de cada requisição,
+   * gasto pra sempre receber a mesma resposta: não há usuário.
+   */
+  if (!temCookieDeSessao(request.cookies.getAll().map((cookie) => cookie.name))) {
     return response;
   }
 

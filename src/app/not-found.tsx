@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bricolage_Grotesque, Inter, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, BookOpen, Dices } from "lucide-react";
 import { routing } from "@/i18n/routing";
@@ -8,8 +8,13 @@ import { D20MarcaDagua } from "@/components/site/d20-marca-dagua";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-sans", subsets: ["latin"] });
-const spaceGrotesk = Space_Grotesk({ variable: "--font-heading", subsets: ["latin"] });
 const bricolage = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
+
+// Space Grotesk saiu daqui. Ela foi aposentada do site quando o par de
+// fontes virou Inter + Bricolage, mas continuava declarada neste 404 — e
+// como o Next junta as fontes de toda a árvore de rotas, era um terceiro
+// woff2 pré-carregado em TODA página do site por causa de uma página que
+// quase ninguém vê. O --font-heading já aponta pra Bricolage no globals.css.
 
 export const metadata: Metadata = { title: "Página não encontrada — Quinto Dado", robots: { index: false } };
 
@@ -28,7 +33,7 @@ export default async function NaoEncontradoGlobal() {
 
   return (
     <html lang={routing.defaultLocale} className="dark">
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${bricolage.variable} antialiased`}>
+      <body className={`${inter.variable} ${bricolage.variable} antialiased`}>
         <main className="textura-grao relative isolate flex min-h-screen items-center overflow-hidden">
           <D20MarcaDagua className="pointer-events-none absolute -right-20 top-0 -z-10 size-[26rem] text-foreground/[0.04]" />
           <D20MarcaDagua className="pointer-events-none absolute -left-24 bottom-0 -z-10 size-80 text-foreground/[0.03]" />

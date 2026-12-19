@@ -27,6 +27,7 @@ import { FundoSemImagem } from "@/components/site/card-midia";
 import { BarraAcaoMovel } from "@/components/site/barra-acao-movel";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
+import { usuarioDaSessao } from "@/lib/supabase/usuario-da-sessao";
 import { minhaIdade } from "@/lib/auth/dados-pessoais";
 import { contarPendentes } from "@/lib/mesas/vagas";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
@@ -107,9 +108,7 @@ async function buscarMesa(slug: string) {
     .eq("mesa_id", mesa.id)
     .order("ordem");
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioDaSessao();
 
   const mesaTyped = mesa as unknown as MesaDetalhe;
 

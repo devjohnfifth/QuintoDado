@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
@@ -8,6 +9,7 @@ import { AccountMenu } from "./account-menu";
 import { NotificationBell } from "./notification-bell";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { usuarioDaSessao } from "@/lib/supabase/usuario-da-sessao";
 import { buttonVariants } from "@/components/ui/button";
 import { LARGURA_SITE } from "@/components/site/container";
 
@@ -15,11 +17,14 @@ async function buscarSessao() {
   if (!isSupabaseConfigured()) return null;
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // `usuarioDaSessao` corta o round-trip pra quem nunca logou e é
+    // memoizada por requisição — então numa página como /mesas, que também
+    // precisa saber quem é o usuário, o cabeçalho e a página dividem a mesma
+    // ida ao servidor de auth em vez de pagarem uma cada.
+    const user = await usuarioDaSessao();
     if (!user) return null;
+
+    const supabase = await createClient();
 
     const [{ data: perfil }, { count: naoLidas }] = await Promise.all([
       supabase
@@ -54,10 +59,61 @@ async function buscarSessao() {
   }
 }
 
-export async function SiteHeader() {
+/**
+ * O canto direito do cabeçalho — a única parte que depende de quem está
+ * olhando. Fica separado porque é o único pedaço lento: pra visitante
+ * logado são três idas ao Supabase (validar o JWT, ler o perfil, contar as
+ * notificações). Enquanto isso ficou no corpo do cabeçalho, o site inteiro
+ * esperava: nada de HTML saía até o Supabase responder, em toda página.
+ *
+ * Com o <Suspense> em volta, o resto da página (logo, menu, conteúdo) sai
+ * na hora e este canto chega depois pelo streaming.
+ */
+async function AcoesDaConta() {
   const t = await getTranslations("Nav");
   const sessao = await buscarSessao();
 
+  return (
+    <>
+      {sessao ? (
+        <>
+          <NotificationBell naoLidasIniciais={sessao.naoLidas} />
+          <AccountMenu perfil={sessao.perfil} />
+        </>
+      ) : (
+        // `h-11 sm:h-9`: 44px no celular, 36 no desktop. É a única ação
+        // do cabeçalho pra quem não está logado, e 36px de altura num
+        // dedo é alvo curto; no mouse, 36 é o certo.
+        <Link
+          href="/entrar"
+          className={buttonVariants({ variant: "marca", className: "h-11 px-4 sm:h-9" })}
+        >
+          {t("entrar")}
+        </Link>
+      )}
+      <MobileNav logado={Boolean(sessao)} />
+    </>
+  );
+}
+
+/**
+ * Reserva o espaço do canto da conta enquanto ele não chega.
+ *
+ * Tem que medir o mesmo que o estado final, senão o cabeçalho pula quando
+ * o streaming completa — e um pulo no topo da página empurra o conteúdo
+ * inteiro. As medidas saem de `AcoesDaConta`: o botão "Entrar" (h-11
+ * sm:h-9) e o gatilho do menu móvel (size-11 lg:hidden).
+ */
+function AcoesCarregando() {
+  return (
+    <>
+      <div aria-hidden className="h-11 w-24 rounded-md bg-muted/40 sm:h-9" />
+      <div aria-hidden className="size-11 lg:hidden" />
+    </>
+  );
+}
+
+export function SiteHeader() {
   // `barra-assenta` e `barra-encolhe` são ligadas à rolagem: a barra baixa de
   // 64 pra 52px e ganha sombra conforme a página desce, pra devolver altura ao
   // conteúdo sem sumir com a navegação.
@@ -90,23 +146,9 @@ export async function SiteHeader() {
         <DesktopNav />
 
         <div className="flex shrink-0 items-center gap-2">
-          {sessao ? (
-            <>
-              <NotificationBell naoLidasIniciais={sessao.naoLidas} />
-              <AccountMenu perfil={sessao.perfil} />
-            </>
-          ) : (
-            // `h-11 sm:h-9`: 44px no celular, 36 no desktop. É a única ação
-            // do cabeçalho pra quem não está logado, e 36px de altura num
-            // dedo é alvo curto; no mouse, 36 é o certo.
-            <Link
-              href="/entrar"
-              className={buttonVariants({ variant: "marca", className: "h-11 px-4 sm:h-9" })}
-            >
-              {t("entrar")}
-            </Link>
-          )}
-          <MobileNav logado={Boolean(sessao)} />
+          <Suspense fallback={<AcoesCarregando />}>
+            <AcoesDaConta />
+          </Suspense>
         </div>
       </div>
     </header>

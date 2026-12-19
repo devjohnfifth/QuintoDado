@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Calendar, Globe, MapPin, Ticket, Clock, LogIn } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { usuarioDaSessao } from "@/lib/supabase/usuario-da-sessao";
 import { meusDadosPessoais } from "@/lib/auth/dados-pessoais";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { formatBRL } from "@/lib/format";
@@ -81,9 +82,7 @@ async function buscarEvento(slug: string) {
     )
     .filter((p): p is NonNullable<typeof p> => p !== null);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioDaSessao();
 
   let ingressoExistente: { status: string; motivo_recusa: string | null } | null = null;
   let nomeCompletoAtual: string | null = null;

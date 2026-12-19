@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Dices } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { usuarioDaSessao } from "@/lib/supabase/usuario-da-sessao";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { Reveal } from "@/components/site/reveal";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
@@ -41,11 +42,10 @@ const POR_PAGINA = 12;
 
 async function buscarSistemasFavoritos(): Promise<Set<string>> {
   if (!isSupabaseConfigured()) return new Set();
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioDaSessao();
   if (!user) return new Set();
+
+  const supabase = await createClient();
 
   const { data: perfil } = await supabase
     .from("profiles")
@@ -128,11 +128,10 @@ async function buscarSistemasComMesaAberta(): Promise<{ nome: string; slug: stri
 
 async function ehAdmin() {
   if (!isSupabaseConfigured()) return false;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await usuarioDaSessao();
   if (!user) return false;
+
+  const supabase = await createClient();
   const { data: perfil } = await supabase
     .from("profiles")
     .select("papel")

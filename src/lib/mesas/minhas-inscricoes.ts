@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { usuarioDaSessao } from "@/lib/supabase/usuario-da-sessao";
 
 /** Status de inscrição que o card mostra. Os demais não mudam nada na lista. */
 export type SituacaoNaMesa = "candidatura_enviada" | "aprovado";
@@ -21,11 +22,13 @@ export const minhasInscricoes = cache(
     const vazio = new Map<string, SituacaoNaMesa>();
     if (!isSupabaseConfigured() || mesaIds.length === 0) return vazio;
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // Antes isto perguntava ao servidor de auth do Supabase quem era o
+    // usuário mesmo pra visitante deslogado — o comentário acima dizia que
+    // "nem vai ao banco", e de fato não ia, mas ia à rede do mesmo jeito.
+    const user = await usuarioDaSessao();
     if (!user) return vazio;
+
+    const supabase = await createClient();
 
     const { data, error } = await supabase
       .from("inscricoes")
