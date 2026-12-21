@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -36,6 +36,30 @@ const bricolage = Bricolage_Grotesque({
 
 // `--font-heading` aponta pra esta mesma fonte no globals.css — uma
 // declaração só, um download só.
+
+/**
+ * A terceira fonte, e a exceção que confirma a regra acima.
+ *
+ * O comentário ao lado diz "duas, não três", e isso continua valendo pras
+ * fontes que CARREGAM o site: display e corpo. Esta não carrega nada — ela
+ * assina. Aparece uma vez, no fim da home, na linha em que o Quintão fala
+ * na primeira pessoa. Uma grotesca não consegue fazer isso: letra de mão
+ * diz "escrito por uma pessoa" antes de a frase ser lida, que é
+ * exatamente o que aquela linha precisa dizer.
+ *
+ * `preload: false` não é descuido. A Space Grotesk saiu daqui justamente
+ * por baixar um terceiro woff2 com `<link rel=preload>` em TODA página sem
+ * desenhar um pixel na maioria delas. Sem preload, o navegador só vai
+ * buscar a Caveat quando encontrar texto que a use — ou seja, na home, e
+ * depois do conteúdo que importa. Um peso só, latin só.
+ */
+const caveat = Caveat({
+  variable: "--font-mao",
+  subsets: ["latin"],
+  weight: ["700"],
+  display: "swap",
+  preload: false,
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -97,7 +121,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className="dark">
       <body
-        className={`${inter.variable} ${bricolage.variable} antialiased`}
+        className={`${inter.variable} ${bricolage.variable} ${caveat.variable} antialiased`}
       >
         <NextIntlClientProvider messages={mensagensDoCliente(messages)}>
           <a

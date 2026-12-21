@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BookOpen, Check, Dices, ArrowRight, ChevronDown } from "lucide-react";
+import { BookOpen, Dices, ArrowRight, ChevronDown } from "lucide-react";
 import { IconeWhatsApp } from "@/components/site/icone-whatsapp";
 import { BarraComunidadeMovel } from "@/components/site/barra-comunidade-movel";
 import { Link } from "@/i18n/navigation";
@@ -817,40 +817,35 @@ export default async function HomePage({
                 {/* O que a pessoa GANHA, em três linhas curtas. Antes o
                     bloco pedia a entrada sem dizer o que tem lá dentro —
                     e "entre no grupo" sozinho é um pedido, não uma oferta. */}
-                <ul className="mt-6 grid gap-x-8 gap-y-2.5 text-sm text-foreground/75 sm:grid-cols-2">
-                  {["vagaPrimeiro", "materialAntes", "gentePerto"].map((chave) => (
-                    <li key={chave} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                {/* Numeradas, não com tique. Tique diz "está incluso", que é
+                    linguagem de tabela de preço; número diz "são três coisas,
+                    e são estas". E os três quadrados âmbar dão ao bloco três
+                    pontos de luz na altura do olho. */}
+                <ul className="mt-7 grid gap-x-8 gap-y-3.5 text-sm text-foreground/80 sm:grid-cols-2">
+                  {["vagaPrimeiro", "materialAntes", "gentePerto"].map((chave, i) => (
+                    <li key={chave} className="flex items-center gap-3">
+                      <span aria-hidden className="vantagem-numero">
+                        {i + 1}
+                      </span>
                       {t(`comunidade.${chave}`)}
                     </li>
                   ))}
                 </ul>
 
                 {/*
-                  O rosto de quem recebe.
+                  A assinatura, de próprio punho.
 
-                  O site é a plataforma de UMA pessoa, e o `mestre-quintao.webp`
-                  estava importado na home só pra alimentar o JSON-LD: o
-                  visitante nunca via cara, nome nem voz de ninguém. Pra quem
-                  chega do Instagram sem nunca ter jogado, "entre num grupo de
-                  WhatsApp" é entregar o próprio telefone a desconhecidos — e a
-                  página inteira não mostrava um ser humano, só nove retângulos
-                  e uma foto de banco de imagem no herói.
+                  Aqui havia o bloco de foto redonda + duas linhas de legenda
+                  — a forma de "autor do post" que todo blog usa, e que faz a
+                  frase ler como metadado. Mas ela não é metadado: é a única
+                  frase da página em que uma pessoa fala por si, e vem no
+                  instante exato do pedido.
 
-                  Fica aqui, colado no convite, e não no topo: é no instante do
-                  pedido que importa saber quem está pedindo.
+                  Em letra de mão isso se resolve antes de a frase ser lida. A
+                  cara do Quintão não sumiu do caminho de quem decide: ela
+                  continua na ficha de dúvidas do FAQ, logo acima.
                 */}
-                <figure className="mt-8 flex items-center gap-3 border-t border-border/60 pt-6">
-                  <Image
-                    src={mestreQuintao}
-                    alt=""
-                    className="size-12 shrink-0 rounded-full object-cover object-top ring-1 ring-border"
-                  />
-                  <figcaption className="min-w-0 text-sm">
-                    <span className="block text-foreground/75">{t("comunidade.assinatura")}</span>
-                    <span className="block font-heading font-bold">{t("comunidade.assinaturaNome")}</span>
-                  </figcaption>
-                </figure>
+                <p className="assinatura-mao mt-9">{t("comunidade.assinaturaMao")}</p>
               </div>
 
               {/*
@@ -860,18 +855,26 @@ export default async function HomePage({
                 enfeite — aqui ela é a prova de que o grupo é conversa de
                 gente, não lista de transmissão.
               */}
-              <div className="flex w-full shrink-0 flex-col items-start gap-5 lg:w-auto lg:items-center">
+              {/* `items-center` nas duas larguras. No celular a coluna ocupa
+                  a tela inteira e o telefone tem 18,5rem fixos — alinhado à
+                  esquerda ele ficava encostado numa borda com um vão morto do
+                  outro lado, parecendo desencaixado. Aparelho se olha de
+                  frente. */}
+              <div className="flex w-full shrink-0 flex-col items-center gap-5 lg:w-auto">
                 <ConversaTaverna />
                 <a
                   href={SITE_LINKS.whatsappComunidade}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonVariants({ variant: "marca", size: "lg", className: "w-full lg:w-auto" })}
+                  // O botão para na largura do telefone: coluna centrada com um botão
+                  // correndo de borda a borda faz os dois lerem como peças de
+                  // blocos diferentes.
+                  className={buttonVariants({ variant: "marca", size: "lg", className: "w-full max-w-[18.5rem] lg:max-w-none" })}
                 >
                   <IconeWhatsApp className="size-4" />
                   {t("comunidade.cta")}
                 </a>
-                <p className="text-xs text-muted-foreground lg:text-center">{t("comunidade.semCusto")}</p>
+                <p className="text-center text-xs text-muted-foreground">{t("comunidade.semCusto")}</p>
               </div>
             </div>
           </div>

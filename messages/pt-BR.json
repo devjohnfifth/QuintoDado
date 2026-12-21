@@ -196,8 +196,6 @@
       "materialAntes": "Tabela e mapa soltos antes de virar suplemento",
       "gentePerto": "Gente da sua cidade pra montar mesa presencial",
       "semCusto": "Grátis, e dá pra sair quando quiser.",
-      "assinatura": "Quem atende do outro lado sou eu.",
-      "assinaturaNome": "Mestre Quintão",
       "titulo": "A comunidade do Quinto Dado",
       "corpo": "Um grupo no WhatsApp onde eu aviso das mesas novas, solto material antes e a galera combina jogo — de mesa e de tela.",
       "cta": "Entrar no grupo do WhatsApp",
@@ -231,7 +229,8 @@
         "digitando": "{quem} está digitando…",
         "digitandoCurto": "digitando",
         "campo": "Mensagem"
-      }
+      },
+      "assinaturaMao": "quem atende do outro lado sou eu. — Quintão"
     },
     "trilha": {
       "titulo": "Do sofá à mesa em quatro casas.",

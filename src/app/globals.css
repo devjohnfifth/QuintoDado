@@ -1725,3 +1725,67 @@ select:focus-visible,
     rotate: none;
   }
 }
+
+/* =====================================================================
+ * A assinatura de proprio punho.
+ *
+ * A linha "quem atende do outro lado sou eu" estava num bloco com foto
+ * redonda e duas linhas de legenda — a forma de "autor do post" que todo
+ * blog usa, e que faz a frase ler como metadado. Mas ela nao e metadado:
+ * e a unica frase da pagina em que uma pessoa fala por si.
+ *
+ * Em letra de mao isso se resolve antes de a frase ser lida. O olho
+ * reconhece manuscrito como "alguem escreveu isto" sem soletrar nada —
+ * e o bloco de foto + legenda dizia o contrario.
+ *
+ * Inclinada 1,5 grau porque mao nao escreve no esquadro, e em ambar
+ * porque e a luz: e a presenca de uma pessoa na cena.
+ * ===================================================================== */
+.assinatura-mao {
+  font-family: var(--font-mao), "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
+  line-height: 1.15;
+  color: color-mix(in oklch, var(--qd-primaria), #fff 28%);
+  rotate: -1.5deg;
+  transform-origin: left center;
+}
+
+/* O risco embaixo, como quem sublinha a propria assinatura. Nao e borda:
+   e um traco que comeca forte e morre, do jeito que caneta faz. */
+.assinatura-mao::after {
+  content: "";
+  display: block;
+  width: 7.5rem;
+  height: 2px;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--qd-primaria) 75%, transparent),
+    transparent
+  );
+}
+
+/* =====================================================================
+ * O que a pessoa ganha entrando no grupo, numerado.
+ *
+ * Eram tres tiques iguais. Tique diz "isto esta incluso", linguagem de
+ * tabela de preco; numero diz "sao tres coisas, e sao estas", que e o
+ * que uma lista curta de beneficios quer dizer. O quadrado ambar ainda
+ * da ao bloco tres pontos de luz na altura do olho.
+ * ===================================================================== */
+.vantagem-numero {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.55rem;
+  background: color-mix(in oklch, var(--qd-primaria) 15%, transparent);
+  color: var(--qd-primaria);
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
