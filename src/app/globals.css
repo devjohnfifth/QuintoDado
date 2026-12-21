@@ -1040,20 +1040,36 @@ select:focus-visible,
 /* =====================================================================
  * A trilha das quatro casas (Ato II).
  *
- * O peao anda com offset-path. O caminho e escrito nas MESMAS unidades
- * do viewBox do SVG (1200x420), entao quem redimensiona e o SVG: nao ha
- * conta de scroll nem de resize pra ninguem refazer em JavaScript.
+ * Tudo aqui pendura numa variavel so: `--trilha-p`, de 0 a 1, escrita
+ * pelo <TrilhaPalco /> conforme a pagina desce. O peao anda, o caminho
+ * se desenha atras dele e cada casa acende quando ele passa — tres
+ * efeitos, uma fonte de verdade, nenhum deles podendo sair de sincronia
+ * com os outros.
+ *
+ * Por que nao `animation-timeline`: ver o comentario em trilha-palco.tsx.
+ * Resumo: elemento de SVG nao recebe o tique do scroll, e Safari e
+ * Firefox nao tem a feature.
  * ===================================================================== */
-.trilha-peao {
-  offset-path: path("M90 90 C 300 90, 300 330, 480 330 S 760 70, 900 110 S 1120 290, 1110 330");
-  offset-distance: 0%;
-  offset-rotate: 0deg;
+.trilha-palco {
+  --trilha-p: 0;
 }
 
-@keyframes trilha-anda {
-  to {
-    offset-distance: 100%;
-  }
+.trilha-peao {
+  offset-path: path("M90 90 C 300 90, 300 330, 480 330 S 760 70, 900 110 S 1120 290, 1110 330");
+  offset-rotate: 0deg;
+  offset-distance: calc(var(--trilha-p) * 100%);
+}
+
+/*
+ * O rastro: a parte do caminho que o peao ja andou, em ambar.
+ *
+ * `pathLength="100"` no SVG normaliza a curva pra 100 unidades, entao o
+ * dasharray nao depende do comprimento real do traco — nem precisa ser
+ * medido em JavaScript, que e como isso costuma ser feito.
+ */
+.trilha-rastro {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--trilha-p) * 100);
 }
 
 /* Os selos e as casas, posicionados sobre a curva. */
@@ -1077,22 +1093,44 @@ select:focus-visible,
   width: min(16rem, 22vw);
 }
 
-/* Os quatro pontos saem da propria curva: 90/90, 480/330, 900/110,
- * 1110/330 sobre o viewBox de 1200x420, convertidos em %. */
-.trilha-casa-1 { left: 1.5%;  top: 26%; }
-.trilha-casa-2 { left: 34%;   top: 83%; }
-.trilha-casa-3 { left: 67%;   top: 2%; }
-.trilha-casa-4 { left: 84%;   top: 83%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .trilha-peao {
-      animation: trilha-anda linear both;
-      animation-timeline: view();
-      animation-range: entry 35% cover 85%;
-    }
-  }
+/*
+ * Cada casa acende quando o peao chega nela.
+ *
+ * `--acesa` e um degrau feito so com clamp(): abaixo do limiar da 0,
+ * acima da 1, e os 8% entre os dois sao a transicao. Sem classe pra o
+ * JavaScript ligar e desligar — ele escreve um numero, o CSS decide.
+ */
+.trilha-casa {
+  --limiar: 0;
+  --acesa: clamp(0, (var(--trilha-p) - var(--limiar)) * 12, 1);
 }
+
+.trilha-casa .trilha-selo {
+  border-color: color-mix(
+    in oklch,
+    var(--qd-primaria) calc(35% + var(--acesa) * 65%),
+    transparent
+  );
+  background: color-mix(
+    in oklch,
+    var(--qd-primaria) calc(12% + var(--acesa) * 88%),
+    transparent
+  );
+  color: color-mix(in oklch, var(--qd-primaria), var(--qd-fundo) calc(var(--acesa) * 100%));
+  box-shadow: 0 0 calc(var(--acesa) * 26px) color-mix(in oklch, var(--qd-primaria) 45%, transparent);
+}
+
+.trilha-casa h3 {
+  color: color-mix(in oklch, var(--qd-texto-suave), var(--qd-texto) calc(var(--acesa) * 100%));
+}
+
+/* Os quatro pontos saem da propria curva: 90/90, 480/330, 900/110,
+ * 1110/330 sobre o viewBox de 1200x420, convertidos em %.
+ * O limiar de cada uma e onde ela cai AO LONGO da curva, nao em x. */
+.trilha-casa-1 { left: 1.5%;  top: 26%; --limiar: 0.02; }
+.trilha-casa-2 { left: 34%;   top: 83%; --limiar: 0.32; }
+.trilha-casa-3 { left: 67%;   top: 2%;  --limiar: 0.63; }
+.trilha-casa-4 { left: 84%;   top: 83%; --limiar: 0.94; }
 
 /* =====================================================================
  * A conversa da taverna (epilogo).

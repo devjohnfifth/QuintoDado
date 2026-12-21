@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/site/container";
 import { Reveal } from "@/components/site/reveal";
+import { TrilhaPalco } from "@/components/site/trilha-palco";
 
 type Casa = { selo: string; titulo: string; texto: string };
 
@@ -16,14 +17,19 @@ type Casa = { selo: string; titulo: string; texto: string };
  * quatro casas mostra que o caminho é curto antes de o visitante ler uma
  * palavra.
  *
- * ZERO JavaScript. O peão anda com `offset-path` + `animation-timeline:
- * view()`, o mesmo mecanismo que já move o parallax do herói e encolhe o
- * cabeçalho. A referência que originou esta seção recalculava o caminho na
- * mão a cada scroll e a cada resize; aqui o `offset-path` é escrito nas
- * unidades do próprio viewBox do SVG, então quem redimensiona é o SVG e não
- * sobra conta pra ninguém fazer. Sem `animation-timeline` (ou com
- * "reduzir movimento" ligado) o peão simplesmente fica parado na primeira
- * casa e a seção continua legível — nada do conteúdo depende do movimento.
+ * Três coisas se movem juntas, todas penduradas na mesma variável
+ * `--trilha-p` (0 a 1) que o <TrilhaPalco /> escreve: o peão anda, o
+ * caminho se desenha em âmbar atrás dele, e cada casa acende quando ele
+ * chega nela. Uma fonte de verdade só — não dá pra sair de sincronia.
+ *
+ * A primeira versão disto tentou ser zero JavaScript, com
+ * `animation-timeline: view()`, e NÃO ANDAVA: elemento de SVG não recebe
+ * o tique do scroll, e a feature não existe no Safari nem no Firefox. O
+ * porquê inteiro está em trilha-palco.tsx.
+ *
+ * Com "reduzir movimento" ligado, ou sem JavaScript nenhum, a seção
+ * continua legível: o caminho aparece pontilhado e as quatro casas estão
+ * todas lá, em texto. Nada do conteúdo depende do movimento.
  */
 export async function TrilhaCasas() {
   const t = await getTranslations("Home.trilha");
@@ -53,7 +59,7 @@ export async function TrilhaCasas() {
           ))}
         </ol>
 
-        <div className="trilha-tabuleiro relative mt-16 hidden lg:block">
+        <TrilhaPalco className="trilha-palco trilha-tabuleiro relative mt-16 hidden lg:block">
           <svg
             className="w-full"
             viewBox="0 0 1200 420"
@@ -70,6 +76,21 @@ export async function TrilhaCasas() {
               className="text-border"
               strokeWidth="3"
               strokeDasharray="2 14"
+              strokeLinecap="round"
+            />
+            {/*
+              O rastro: a MESMA curva, em âmbar, revelada conforme o peão
+              avança. `pathLength="100"` normaliza o traço pra 100 unidades,
+              então o dasharray no CSS não depende do comprimento real —
+              nem precisa ser medido em JavaScript, que é como isto
+              costuma ser feito.
+            */}
+            <path
+              d="M90 90 C 300 90, 300 330, 480 330 S 760 70, 900 110 S 1120 290, 1110 330"
+              pathLength="100"
+              stroke="currentColor"
+              className="trilha-rastro text-primary"
+              strokeWidth="3"
               strokeLinecap="round"
             />
             {/* O peão. `trilha-peao` liga o offset-path a esta mesma curva. */}
@@ -97,7 +118,7 @@ export async function TrilhaCasas() {
               <p className="mt-1 text-sm text-muted-foreground">{casa.texto}</p>
             </div>
           ))}
-        </div>
+        </TrilhaPalco>
       </Container>
     </Reveal>
   );
