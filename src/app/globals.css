@@ -1186,3 +1186,75 @@ select:focus-visible,
     animation: reino-pulsa 2.6s ease-out infinite;
   }
 }
+
+/* =====================================================================
+ * O heroi: a mesa sob o abajur.
+ *
+ * A composicao antiga era texto a esquerda sobre foto — exatamente o
+ * layout que qualquer gerador cospe. Agora o conteudo fica DENTRO do
+ * foco de luz, centrado, e as tres fichas sao objetos largados sobre a
+ * madeira em volta dele. O ambar aqui nao e enfeite: ele e a lampada,
+ * que e a identidade inteira do projeto num elemento so.
+ * ===================================================================== */
+.heroi-luz {
+  background:
+    radial-gradient(
+      62% 48% at 50% 34%,
+      color-mix(in oklch, var(--qd-primaria) 22%, transparent) 0%,
+      color-mix(in oklch, var(--qd-brasa) 7%, transparent) 42%,
+      transparent 72%
+    );
+}
+
+/*
+ * A penumbra: tudo que esta FORA do foco escurece. Sem isto a foto
+ * compete com o titulo em brilho e a metafora nao fecha — luz de mesa
+ * so existe se houver sombra em volta.
+ */
+.heroi-penumbra {
+  background:
+    radial-gradient(
+      70% 56% at 50% 34%,
+      color-mix(in oklch, var(--qd-fundo) 74%, transparent) 0%,
+      color-mix(in oklch, var(--qd-fundo) 85%, transparent) 58%,
+      color-mix(in oklch, var(--qd-fundo) 96%, transparent) 100%
+    );
+}
+
+/*
+ * As fichas. Cada uma torta de um angulo diferente, como papel largado
+ * na mesa: tres cards perfeitamente alinhados viram grade de preco, e
+ * grade de preco e o oposto de "senta aqui".
+ *
+ * No hover ela se endireita e sobe — o gesto de PEGAR a ficha.
+ */
+.heroi-ficha {
+  --giro: 0deg;
+  rotate: var(--giro);
+  transition:
+    rotate 220ms var(--ease-suave, ease-out),
+    translate 220ms var(--ease-suave, ease-out),
+    border-color 220ms var(--ease-suave, ease-out),
+    background-color 220ms var(--ease-suave, ease-out);
+}
+
+.heroi-ficha:nth-child(1) { --giro: -1.6deg; }
+.heroi-ficha:nth-child(2) { --giro: 0.9deg; }
+.heroi-ficha:nth-child(3) { --giro: -0.6deg; }
+
+.heroi-ficha:hover,
+.heroi-ficha:focus-visible {
+  rotate: 0deg;
+  translate: 0 -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroi-ficha {
+    --giro: 0deg;
+    transition-property: border-color, background-color;
+  }
+  .heroi-ficha:hover,
+  .heroi-ficha:focus-visible {
+    translate: none;
+  }
+}

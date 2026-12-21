@@ -34,7 +34,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * erro que a regra "uma entrada por container" descreve: se o painel
  * desliza, o conteúdo já está lá.
  */
-export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+export function Reveal({
+  children,
+  className,
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Pra seção poder ser destino de âncora (`#duvidas`, por exemplo). */
+  id?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [estado, setEstado] = useState<"escondido" | "visivel" | null>(null);
 
@@ -114,7 +123,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
   }, []);
 
   return (
-    <div ref={ref} data-revelar={estado ?? undefined} className={`revelar ${className ?? ""}`}>
+    <div id={id} ref={ref} data-revelar={estado ?? undefined} className={`revelar ${className ?? ""}`}>
       {children}
     </div>
   );

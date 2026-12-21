@@ -101,7 +101,21 @@
       "statMesas": "{n, plural, =0 {Mesas abertas em breve} one {# mesa aberta} other {# mesas abertas}}",
       "statSuplementos": "{n, plural, =0 {Material gratuito} one {# suplemento gratuito} other {# suplementos gratuitos}}",
       "statTabelas": "{n, plural, =0 {Tabelas pra rolar} one {# tabela pra rolar} other {# tabelas pra rolar}}",
-      "rolar": "Role pra ver"
+      "rolar": "Role pra ver",
+      "portas": [
+        {
+          "rotulo": "Nunca joguei",
+          "texto": "Mesa de iniciante, sem livro pra ler e sem nada pra pagar."
+        },
+        {
+          "rotulo": "Quero jogar online",
+          "texto": "Por chamada de vídeo, de qualquer lugar do Brasil."
+        },
+        {
+          "rotulo": "Quero jogar presencial",
+          "texto": "Na mesa, em cinco cidades — e a lista cresce."
+        }
+      ]
     },
     "suplementosRecentes": {
       "titulo": "Últimos suplementos",

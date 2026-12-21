@@ -252,7 +252,7 @@ async function NumerosDoHero() {
 
   return (
       <ul
-        className="heroi-entra mt-7 flex max-w-lg flex-wrap items-center gap-x-7 gap-y-2"
+        className="heroi-entra mx-auto mt-10 flex max-w-lg flex-wrap items-center justify-center gap-x-7 gap-y-2"
         style={{ "--heroi-atraso": "220ms", "--heroi-dist": "8px" } as React.CSSProperties}
       >
       {[
@@ -304,7 +304,7 @@ function NumerosCarregando() {
   return (
     <ul
       aria-hidden
-      className="mt-7 flex max-w-lg flex-wrap items-center gap-x-7 gap-y-2"
+      className="mx-auto mt-10 flex max-w-lg flex-wrap items-center justify-center gap-x-7 gap-y-2"
     >
       {[0, 1, 2].map((i) => (
         <li key={i} className="flex items-baseline gap-2 py-1.5">
@@ -444,6 +444,19 @@ async function SecoesDeConteudo() {
   );
 }
 
+/**
+ * Pra onde cada ficha do herói leva.
+ *
+ * Mora fora do componente porque é rota, não texto: o arquivo de
+ * mensagem guarda o que se lê, não pra onde se vai. Se um dia o inglês
+ * entrar, as três frases mudam e estes três caminhos não.
+ *
+ * A primeira vai pro FAQ da própria página, e não pra /mesas: quem
+ * clica em "nunca joguei" não está procurando uma mesa ainda, está
+ * procurando permissão pra entrar.
+ */
+const DESTINO_DAS_PORTAS = ["#duvidas", "/mesas?modalidade=online", "/presencial"] as const;
+
 export default async function HomePage({
   params,
 }: {
@@ -455,6 +468,7 @@ export default async function HomePage({
   // A FAQ vem por `t.raw` (é uma lista), então o ICU não interpola sozinho.
   // A lista de cidades entra aqui pra ninguém precisar reescrever a resposta
   // quando uma cidade nova for atendida.
+  const portas = t.raw("hero.portas") as { rotulo: string; texto: string }[];
   const perguntasFaq = (t.raw("faq.perguntas") as { pergunta: string; resposta: string }[]).map(
     (item) => ({ ...item, resposta: item.resposta.replace("{cidades}", listaDeCidades()) }),
   );
@@ -470,85 +484,75 @@ export default async function HomePage({
         mora numa coluna à esquerda e a foto fica com o resto da tela de
         verdade, em vez de morrer atrás de um degradê radial.
       */}
-      <section id="heroi" className={`${HEROI_SOB_CABECALHO} textura-grao relative isolate flex min-h-[52svh] items-end overflow-hidden`}>
-        {/*
-          A foto passou de 60% pra inteira. Quem segura o contraste agora é um
-          degradê DIRECIONAL: pesado à esquerda, onde mora o texto, e aberto à
-          direita, onde a cena aparece. O radial de antes escurecia tudo por
-          igual e apagava a foto junto com o problema.
-        */}
+      {/*
+        O HERÓI: a mesa sob o abajur.
+
+        A composição anterior era eyebrow + h1 + parágrafo + dois botões,
+        tudo alinhado à esquerda sobre uma foto de fundo. Funciona, e é
+        exatamente o layout que qualquer gerador de página cospe — "texto
+        de um lado, imagem do outro". Não dizia nada sobre ESTE projeto.
+
+        Agora o conteúdo fica DENTRO do foco de luz, centrado, e a foto
+        escurece em volta. O âmbar deixa de ser cor de botão e passa a ser
+        a lâmpada: a identidade inteira do projeto ("luz de mesa", âmbar é
+        a luz, roxo é a sombra) executada na primeira tela, em vez de
+        descrita num arquivo de design.
+
+        O h1 não mudou uma vírgula — é ele que ranqueia, e redesenho não é
+        motivo pra mexer em SEO que funciona.
+      */}
+      <section
+        id="heroi"
+        className={`${HEROI_SOB_CABECALHO} textura-grao relative isolate flex min-h-[86svh] items-center overflow-hidden`}
+      >
         <Image
           src={grupoJogandoRpg}
           alt=""
           fill
           priority
           placeholder="blur"
-          className="parallax-heroi -z-20 object-cover"
+          className="parallax-heroi -z-30 object-cover"
           sizes="100vw"
         />
+        {/* Penumbra primeiro, luz depois: a ordem importa, porque a luz
+            precisa cair SOBRE a sombra pra ler como foco de abajur. */}
+        <div aria-hidden className="heroi-penumbra absolute inset-0 -z-20" />
+        <div aria-hidden className="heroi-luz absolute inset-0 -z-10" />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--qd-fundo)_14%,color-mix(in_oklch,var(--qd-fundo)_78%,transparent)_48%,color-mix(in_oklch,var(--qd-fundo)_30%,transparent)_86%)]"
+          className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-background to-transparent"
         />
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-background via-background/70 to-transparent"
-        />
+
         {/*
-          Um dado só, e ele se mexe.
-
-          Eram dois: um d20 grande de cenário no canto e outro, menor,
-          seguindo o ponteiro. Dois do mesmo objeto na mesma tela é ruído —
-          o olho não sabe qual é o assunto. Agora o de cenário É o que
-          persegue: ele encolhe e vai pro cursor quando o mouse entra no
-          herói, e volta sozinho pro lugar e pro tamanho ao sair.
-
-          Roxo e não âmbar porque, na paleta "luz de mesa", o dado é SOMBRA
-          — o objeto que a luz encontra, não a fonte dela.
+          O d20 continua, e continua roxo: na paleta ele é SOMBRA, o objeto
+          que a luz encontra. Mas sai do meio da composição e vai pra quina
+          — agora o centro é a luz, e nada pode disputar com ela.
         */}
-        {/*
-          No celular ele é OUTRO objeto, não o mesmo menor.
+        <DadoQueSegue className="-right-24 top-[6%] -z-10 size-[15rem] opacity-70 sm:-right-16 sm:size-[19rem] lg:right-[3%] lg:top-[8%] lg:size-[22rem]" />
 
-          Em 375px de tela, `size-[22rem]` são 352px — 94% da largura — e o
-          dado nascia bem atrás do h1 e do parágrafo inteiro. Pior: sem
-          ponteiro ele nunca se mexe, então o que no desktop é um objeto que
-          reage virava no celular um borrão roxo estático disputando leitura
-          com o título. Aqui ele encolhe e sai pra quina, bleeding pela
-          direita: vira ornamento de canto, que é o papel que sobra pra ele
-          numa tela de toque.
-        */}
-        <DadoQueSegue className="-right-24 top-[3%] -z-10 size-[16rem] sm:-right-10 sm:top-[10%] sm:size-[20rem] lg:right-[4%] lg:top-[12%] lg:size-[24rem]" />
-
-        <Container className="pb-10 pt-20 sm:pb-12 sm:pt-24">
-          <div className="max-w-3xl">
-            {/*
-              O eyebrow entrou PRA DENTRO do h1. Antes o h1 era só "Quinto
-              Dado" — o maior texto do site não dizia o que o site é, e quem
-              dizia era um parágrafo menor. Agora o h1 lê "RPG de mesa online
-              e presencial / Quinto Dado": a palavra-chave está no título e a
-              marca continua sendo o que o olho pega primeiro.
-            */}
+        <Container className="py-20 sm:py-24">
+          <div className="mx-auto max-w-3xl text-center">
             <h1>
               <span
-                className="heroi-entra rotulo-caps block text-foreground/75"
+                className="heroi-entra rotulo-caps block text-primary/90"
                 style={{ "--heroi-dist": "8px", "--heroi-dur": "480ms" } as React.CSSProperties}
               >
                 {t("hero.eyebrow")}
               </span>
-              <span className="heroi-revela titulo-display titulo-hero mt-4 block pb-[0.1em] drop-shadow-[0_6px_40px_rgba(11,11,20,0.85)]">
+              <span className="heroi-revela titulo-display titulo-hero mt-4 block pb-[0.1em] drop-shadow-[0_6px_40px_rgba(11,11,20,0.9)]">
                 {t("hero.titulo")}
               </span>
             </h1>
 
             <p
-              className="heroi-entra mt-4 max-w-xl text-foreground/80 sm:text-lg"
+              className="heroi-entra mx-auto mt-5 max-w-xl text-balance text-foreground/85 sm:text-lg"
               style={{ "--heroi-atraso": "90ms", "--heroi-dist": "10px" } as React.CSSProperties}
             >
               {t("hero.subtitulo")}
             </p>
 
             <div
-              className="heroi-entra mt-6 flex flex-col gap-3 sm:flex-row"
+              className="heroi-entra mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row"
               style={{ "--heroi-atraso": "160ms", "--heroi-dist": "8px" } as React.CSSProperties}
             >
               <a
@@ -560,10 +564,6 @@ export default async function HomePage({
                 <IconeWhatsApp className="size-4" />
                 {t("hero.ctaComunidade")}
               </a>
-              {/* A segunda ação deixa de ser um bloco da mesma largura: duas
-                  barras empilhadas no celular pesam igual e nenhuma lidera.
-                  Aqui ela é um link com seta — lê como caminho, não como
-                  botão concorrente. */}
               <Link
                 href="/mesas"
                 className="group inline-flex items-center justify-center gap-2 px-1 py-3 text-base font-medium text-foreground/80 transition-colors duration-[--dur-toque] ease-[--ease-suave] hover:text-foreground sm:px-3"
@@ -576,59 +576,65 @@ export default async function HomePage({
               </Link>
             </div>
 
-            {/*
-              O aviso que faltava no ponto de decisão.
-              A tranquilização ("Grátis, e dá pra sair quando quiser") existia
-              só no bloco de comunidade, 7.500px abaixo — depois que a pessoa
-              já decidiu. A pesquisa de landing page converge num ponto: a
-              objeção se responde PERTO da decisão, não enterrada. Aqui ela
-              custa uma linha de 13px e responde as três coisas que seguram
-              um iniciante: quanto custa, dá pra sair, e pra onde isso leva.
-            */}
             <p
-              className="heroi-entra mt-3 text-sm text-muted-foreground"
+              className="heroi-entra mt-3 text-sm text-foreground/70"
               style={{ "--heroi-atraso": "190ms", "--heroi-dist": "6px" } as React.CSSProperties}
             >
               {t("hero.ctaComunidadeAviso")}
             </p>
-
-            {/* "Nunca jogou RPG?" era a melhor resposta do FAQ e estava na
-                pergunta 04, fechada, na penúltima seção da página. */}
-            <p
-              className="heroi-entra mt-5 max-w-md border-l-2 border-primary/40 pl-3 text-sm text-foreground/75"
-              style={{ "--heroi-atraso": "250ms", "--heroi-dist": "6px" } as React.CSSProperties}
-            >
-              {t("hero.iniciante")}
-            </p>
-
-            {/* Os números acompanham a coluna em vez de ficarem centralizados
-                sozinhos. `items-stretch` + altura cheia nas células resolve o
-                desalinho do celular, onde "suplementos gratuitos" quebra em
-                duas linhas e as outras duas ficavam curtas. */}
-            {/* Linha, não caixa. A caixa com borda e divisórias custava
-                ~130px de altura do herói pra dizer três números. */}
-            <Suspense fallback={<NumerosCarregando />}>
-              <NumerosDoHero />
-            </Suspense>
           </div>
+
+          {/*
+            AS TRÊS FICHAS.
+
+            Isto substitui o parágrafo "nunca jogou RPG?" e a linha de
+            números. Os dois eram texto pedindo pra ser lido; estas são três
+            portas pedindo pra serem escolhidas — e a pesquisa de landing
+            page converge nisso: quem chega não quer saber o que o site é,
+            quer saber QUAL DELAS É ELE.
+
+            Tortas de propósito, cada uma num ângulo. Três cards alinhados
+            viram tabela de preço, e tabela de preço é o oposto de "senta
+            aqui". No hover a ficha se endireita e sobe: o gesto de pegar o
+            papel da mesa.
+          */}
+          <ul className="mx-auto mt-14 grid max-w-4xl gap-3 sm:grid-cols-3 sm:gap-4">
+            {portas.map((porta, i) => (
+              <li key={porta.rotulo}>
+                <Link
+                  href={DESTINO_DAS_PORTAS[i]}
+                  className="heroi-ficha heroi-entra group flex h-full flex-col rounded-2xl border border-primary/25 bg-[color-mix(in_oklch,var(--qd-superficie-1)_82%,transparent)] p-5 text-left backdrop-blur-sm hover:border-primary/60 hover:bg-[color-mix(in_oklch,var(--qd-superficie-2)_92%,transparent)]"
+                  style={
+                    {
+                      "--heroi-atraso": `${260 + i * 70}ms`,
+                      "--heroi-dist": "12px",
+                    } as React.CSSProperties
+                  }
+                >
+                  <span className="flex items-center justify-between gap-2 font-heading font-bold text-foreground">
+                    {porta.rotulo}
+                    <ArrowRight
+                      className="size-4 shrink-0 text-primary transition-transform duration-[--dur-toque] ease-[--ease-suave] group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </span>
+                  <span className="mt-1.5 text-sm text-muted-foreground">{porta.texto}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Os números ficam, mas pequenos e embaixo das fichas: eles são
+              prova social, não chamada. Antes disputavam espaço com o h1. */}
+          <Suspense fallback={<NumerosCarregando />}>
+            <NumerosDoHero />
+          </Suspense>
         </Container>
 
-        {/* Ornamento, pelo papel que tem: só aparece, sem deslocamento, e por
-            último. A seta deixou de pular — repetição eterna no canto da tela
-            é ruído, e o degradê do fim do herói já diz que tem mais embaixo. */}
-        {/* `hidden sm:flex`: no celular ele batia em cima da linha de
-            números — a dica ficava em `bottom-6`, os números terminavam 10px
-            abaixo disso, e os dois textos se cruzavam. Além da colisão, a
-            dica não ganha nada numa tela de toque: rolar é o gesto padrão, e
-            o herói já termina antes da dobra mostrando a seção seguinte. */}
-        {/* Virou `<a>`: o único elemento da página cujo trabalho inteiro é
-            "tem mais embaixo" não podia ser clicado nem focado pra ir lá.
-            E subiu de /40 pra /60 — a 12px em caixa-alta, /40 dava 3,4:1
-            sobre o fundo, abaixo de AA, e isso ainda por cima de uma foto. */}
         <a
           href="#conteudo"
           className="heroi-entra rotulo-caps absolute inset-x-0 bottom-6 hidden flex-col items-center gap-1.5 text-foreground/60 transition-colors duration-[--dur-toque] ease-[--ease-suave] hover:text-foreground sm:flex"
-          style={{ "--heroi-atraso": "320ms", "--heroi-dist": "0px", "--heroi-dur": "500ms" } as React.CSSProperties}
+          style={{ "--heroi-atraso": "480ms", "--heroi-dist": "0px", "--heroi-dur": "500ms" } as React.CSSProperties}
         >
           {t("hero.rolar")}
           <ChevronDown className="size-4" aria-hidden />
@@ -651,7 +657,7 @@ export default async function HomePage({
       </Suspense>
 
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
-      <Reveal className="textura-grao relative border-y border-border/50 bg-superficie py-20 sm:py-28">
+      <Reveal id="duvidas" className="textura-grao relative border-y border-border/50 bg-superficie py-20 sm:py-28">
         {/* O d20 vazando pela borda marca o bloco antes de qualquer texto —
             era isto que faltava: rolando, o FAQ começava sem aviso nenhum,
             no mesmo preto da seção anterior. */}
