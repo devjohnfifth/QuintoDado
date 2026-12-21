@@ -110,7 +110,13 @@ export async function MapaDoReino() {
                       x={ponto.lado === "direita" ? 12 : -12}
                       y="4"
                       textAnchor={ponto.lado === "direita" ? "start" : "end"}
-                      className={`font-sans text-[13px] ${acesa ? "fill-foreground" : "fill-muted-foreground"}`}
+                      /* No celular o mapa cabe em ~335px e estes nomes caem
+                         pra uns 9px — ilegíveis. Somem, e só os pontos ficam:
+                         a lista logo abaixo nomeia as cinco cidades em
+                         tamanho de leitura e com link. */
+                      className={`hidden font-sans text-[13px] sm:block ${
+                        acesa ? "fill-foreground" : "fill-muted-foreground"
+                      }`}
                     >
                       {cidade}
                     </text>
