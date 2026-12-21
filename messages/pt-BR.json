@@ -233,6 +233,22 @@
           "texto": "a gente combina tudo e a história começa"
         }
       ]
+    },
+    "reino": {
+      "ato": "Ato VI · O reino",
+      "titulo": "Online de qualquer lugar. Na mesa, em cinco cidades.",
+      "subtitulo": "A maioria das mesas é por chamada de vídeo — não importa onde você mora. As presenciais acontecem nestas cidades, e a lista cresce conforme aparece gente.",
+      "online": {
+        "titulo": "Online",
+        "texto": "De qualquer lugar do Brasil"
+      },
+      "comMesa": "{n, plural, =1 {1 mesa aberta} other {# mesas abertas}}",
+      "semMesa": "Aguardando mestre",
+      "legendaAcesa": "Cidade com mesa aberta agora",
+      "legendaApagada": "Cidade atendida, sem mesa no momento",
+      "cta": "Ver mesas presenciais",
+      "foraDaLista": "Sua cidade não está aí?",
+      "foraDaListaTexto": "Fala com a gente no grupo — é assim que cidade nova entra na lista."
     }
   },
   "Sobre": {

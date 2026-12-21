@@ -33,6 +33,36 @@ export const SLUG_CIDADE: Record<CidadePresencial, string> = {
   Curitiba: "curitiba",
 };
 
+
+/**
+ * Onde cada cidade cai no mapa do Brasil (`<MapaDoReino />`).
+ *
+ * As coordenadas estão nas unidades do viewBox 0 0 480 520, convertidas de
+ * latitude/longitude reais: x = 20 + (lon + 74) * 11,1 e
+ * y = 25 + (5,3 - lat) * 12,29. Não são chute — é o enquadramento do próprio
+ * traçado, do extremo oeste do Acre ao Cabo Branco, de Roraima ao Chuí.
+ *
+ * `lado` diz de que lado do ponto o nome é escrito. No Sudeste as cinco
+ * capitais caem quase umas em cima das outras: com todos os nomes à
+ * direita, "Rio de Janeiro" encostava em "São Paulo". Jogar os dois de
+ * baixo pra dentro do mapa desempilha sem mexer nas coordenadas, que são
+ * geográficas e não podem ser empurradas pra caber.
+ *
+ * É `Record<CidadePresencial, …>`, e não um objeto solto, PARA QUE O
+ * TYPESCRIPT COBRE: cidade nova em `CIDADES_PRESENCIAIS` sem ponto aqui não
+ * compila. Sem isso ela entraria na listagem e sumiria do mapa calada.
+ */
+export const PONTO_NO_MAPA: Record<
+  CidadePresencial,
+  { x: number; y: number; lado: "direita" | "esquerda" }
+> = {
+  Fortaleza: { x: 414, y: 136, lado: "direita" },
+  "Belo Horizonte": { x: 334, y: 335, lado: "direita" },
+  "Rio de Janeiro": { x: 362, y: 371, lado: "direita" },
+  "São Paulo": { x: 328, y: 384, lado: "esquerda" },
+  Curitiba: { x: 303, y: 408, lado: "esquerda" },
+};
+
 /** Caminho de volta: slug da URL para o nome gravado no banco. */
 export function cidadeDoSlug(slug: string | undefined): CidadePresencial | null {
   if (!slug) return null;

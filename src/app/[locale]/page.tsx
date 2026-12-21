@@ -9,6 +9,7 @@ import { SITE_LINKS } from "@/lib/site-links";
 import { Reveal } from "@/components/site/reveal";
 import { TrilhaCasas } from "@/components/site/trilha-casas";
 import { ConversaTaverna } from "@/components/site/conversa-taverna";
+import { MapaDoReino } from "@/components/site/mapa-do-reino";
 import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { GradeAdaptavel } from "@/components/site/grade-adaptavel";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
@@ -639,6 +640,15 @@ export default async function HomePage({
       </Suspense>
 
       <TrilhaCasas />
+
+      {/*
+        O reino entra em <Suspense> próprio: ele consulta o banco (quantas
+        mesas presenciais por cidade) e não pode voltar a segurar o primeiro
+        byte da home, que é exatamente o que acabamos de desfazer.
+      */}
+      <Suspense fallback={null}>
+        <MapaDoReino />
+      </Suspense>
 
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
       <Reveal className="textura-grao relative border-y border-border/50 bg-superficie py-20 sm:py-28">
