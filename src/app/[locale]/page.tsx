@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookOpen, Check, Dices, ArrowRight, ChevronDown } from "lucide-react";
@@ -229,19 +230,100 @@ function SecaoHome({
   );
 }
 
-export default async function HomePage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const [t, mesasAbertas, eventosAbertos, todosSuplementos, contagem] = await Promise.all([
+
+/**
+ * Os três números do herói (mesas, suplementos, tabelas).
+ *
+ * Separados porque são a ÚNICA coisa do herói que depende do banco. Com eles
+ * no corpo da página, o herói inteiro — foto incluída — só entrava no stream
+ * depois das consultas responderem, e o <link rel=preload> da foto ia junto:
+ * ele saía no byte 159.238 de um HTML de 231 KB, 69% documento adentro, atrás
+ * de 139 KB de script. O navegador só descobria a imagem do LCP um segundo
+ * depois de já ter todo o CSS e o JS em mãos.
+ *
+ * Agora a foto está na casca, que o React descarrega primeiro, e o preload
+ * dela sobe pro <head>. Os números chegam depois, por streaming.
+ */
+async function NumerosDoHero() {
+  const [t, contagem] = await Promise.all([getTranslations("Home"), contarConteudo()]);
+
+  return (
+      <ul
+        className="heroi-entra mt-7 flex max-w-lg flex-wrap items-center gap-x-7 gap-y-2"
+        style={{ "--heroi-atraso": "220ms", "--heroi-dist": "8px" } as React.CSSProperties}
+      >
+      {[
+        { href: "/mesas", Icone: Dices, n: contagem.mesas, rotulo: t("hero.statMesas", { n: contagem.mesas }) },
+        {
+          href: "/suplementos",
+          Icone: BookOpen,
+          n: contagem.suplementos,
+          rotulo: t("hero.statSuplementos", { n: contagem.suplementos }),
+        },
+        {
+          href: "/suplementos",
+          Icone: Dices,
+          n: contagem.tabelas,
+          rotulo: t("hero.statTabelas", { n: contagem.tabelas }),
+        },
+      ].map((stat, i) => (
+        <li key={i}>
+          <Link
+            href={stat.href}
+            // `-my-1.5 py-1.5`: os três números tinham 32px de alvo,
+            // abaixo do piso de 44. O resto da página é escrupulosa
+            // com isso (logo, "ver todos", linhas do FAQ); estes
+            // escaparam. A margem negativa devolve o espaço.
+            className="group -my-1.5 flex items-baseline gap-2 py-1.5 transition-colors duration-200 ease-[--ease-suave] hover:text-foreground"
+          >
+            <span className="titulo-display text-2xl text-primary sm:text-3xl">
+              <NumeroAnimado valor={stat.n} />
+            </span>
+            {/* O rótulo já traz o número por causa do plural; aqui só
+                interessa a palavra, então o número sai do texto. */}
+            <span className="text-sm text-muted-foreground transition-colors duration-200 ease-[--ease-suave] group-hover:text-foreground">
+              {stat.rotulo.replace(/^\d+\s*/, "")}
+            </span>
+          </Link>
+        </li>
+      ))}
+      </ul>
+  );
+}
+
+/**
+ * Reserva a altura da fileira de números enquanto ela não chega.
+ *
+ * Sem isto o herói encolheria e cresceria de novo no meio do carregamento,
+ * empurrando a página — justamente o que o preload acima foi arrumar.
+ */
+function NumerosCarregando() {
+  return (
+    <ul
+      aria-hidden
+      className="mt-7 flex max-w-lg flex-wrap items-center gap-x-7 gap-y-2"
+    >
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="flex items-baseline gap-2 py-1.5">
+          <span className="titulo-display text-2xl text-primary/25 sm:text-3xl">—</span>
+          <span className="h-4 w-24 rounded bg-muted/30" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Notícias, últimos suplementos e mesas abertas — os três blocos que falam
+ * com o banco. Ficam atrás de um <Suspense> pra não segurar o herói nem o
+ * FAQ, que não dependem de consulta nenhuma.
+ */
+async function SecoesDeConteudo() {
+  const [t, mesasAbertas, eventosAbertos, todosSuplementos] = await Promise.all([
     getTranslations("Home"),
     buscarMesasAbertas(),
     buscarEventosAbertos(),
     listarSuplementos(),
-    contarConteudo(),
   ]);
   // Na home só o que está no ar — o admin não vê rascunho misturado aqui.
   const publicados = todosSuplementos.filter((s) => s.publicado);
@@ -272,6 +354,101 @@ export default async function HomePage({
     ) : (
       <SuplementoCard suplemento={n.suplemento} destaque={destaque} noticia />
     );
+
+  return (
+    <>
+      {/*
+        A seção só se chama "Notícias" quando TEM notícia.
+
+        `noticias` é evento + suplemento novo. Sem nenhum evento publicado,
+        o visitante via uma seção intitulada "Notícias", subtitulada
+        "eventos e suplementos novos", contendo três suplementos, com um
+        link "Ver eventos" pra uma página que diz "Nenhum evento aberto
+        agora". O nome, o subtítulo, o conteúdo e o destino discordavam
+        entre si — e logo abaixo vinha "Últimos suplementos" com mais seis,
+        o que dava nove cards do mesmo tipo em sequência.
+
+        Sem evento, ela vira "Novidades" e aponta pros suplementos, que é o
+        que ela de fato tem.
+      */}
+      {noticias.length > 0 && (
+        <SecaoHome
+          titulo={temEvento ? t("eventos.titulo") : t("eventos.tituloSemEvento")}
+          subtitulo={temEvento ? t("eventos.subtitulo") : t("eventos.subtituloSemEvento")}
+          verTodos={
+            temEvento
+              ? { href: "/eventos", texto: t("eventos.verTodos") }
+              : { href: "/suplementos", texto: t("suplementosRecentes.verTodos") }
+          }
+          respiro="amplo"
+        >
+          {noticias.length <= 3 ? (
+            <GradeAdaptavel
+              itens={noticias}
+              chave={(n) => n.chave}
+              render={renderNoticia}
+              temImagem={(n) => Boolean(n.tipo === "evento" ? n.evento.banner_url : n.suplemento.capa_url)}
+            />
+          ) : (
+            <>
+              {/* O item mais novo abre a seção em destaque, largo; o resto
+                  segue na trilha. Antes todos tinham o mesmo peso e nada
+                  dizia o que era novidade de verdade. */}
+              <div className="mb-4">{renderNoticia(noticias[0], true)}</div>
+              <Carrossel
+                itens={noticias.slice(1).map((n) => ({ chave: n.chave, conteudo: renderNoticia(n, false) }))}
+              />
+            </>
+          )}
+        </SecaoHome>
+      )}
+
+      {suplementos.length > 0 && (
+        <SecaoHome
+          titulo={t("suplementosRecentes.titulo")}
+          subtitulo={t("suplementosRecentes.subtitulo")}
+          verTodos={{ href: "/suplementos", texto: t("suplementosRecentes.verTodos") }}
+          fundo
+          respiro="justo"
+          sangra
+        >
+          <TrilhaSangrada>
+            {suplementos.map((s) => (
+              <li key={s.slug} className="w-[17rem] shrink-0 snap-start sm:w-[20rem]">
+                <SuplementoCard suplemento={s} />
+              </li>
+            ))}
+          </TrilhaSangrada>
+        </SecaoHome>
+      )}
+
+      {mesasAbertas.length > 0 && (
+        <SecaoHome
+          titulo={t("mesasAbertas.titulo")}
+          subtitulo={t("mesasAbertas.subtitulo")}
+          verTodos={{ href: "/mesas", texto: t("mesasAbertas.verTodas") }}
+          respiro="amplo"
+        >
+          <GradeAdaptavel
+            itens={mesasAbertas}
+            chave={(m) => m.slug}
+            variante="lista"
+            render={(mesa) => <MesaCard mesa={mesa} situacao={mesa.id ? situacoes.get(mesa.id) : undefined} />}
+          />
+        </SecaoHome>
+      )}
+    </>
+  );
+}
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Home");
   // A FAQ vem por `t.raw` (é uma lista), então o ICU não interpola sozinho.
   // A lista de cidades entra aqui pra ninguém precisar reescrever a resposta
   // quando uma cidade nova for atendida.
@@ -427,46 +604,9 @@ export default async function HomePage({
                 duas linhas e as outras duas ficavam curtas. */}
             {/* Linha, não caixa. A caixa com borda e divisórias custava
                 ~130px de altura do herói pra dizer três números. */}
-            <ul
-              className="heroi-entra mt-7 flex max-w-lg flex-wrap items-center gap-x-7 gap-y-2"
-              style={{ "--heroi-atraso": "220ms", "--heroi-dist": "8px" } as React.CSSProperties}
-            >
-            {[
-              { href: "/mesas", Icone: Dices, n: contagem.mesas, rotulo: t("hero.statMesas", { n: contagem.mesas }) },
-              {
-                href: "/suplementos",
-                Icone: BookOpen,
-                n: contagem.suplementos,
-                rotulo: t("hero.statSuplementos", { n: contagem.suplementos }),
-              },
-              {
-                href: "/suplementos",
-                Icone: Dices,
-                n: contagem.tabelas,
-                rotulo: t("hero.statTabelas", { n: contagem.tabelas }),
-              },
-            ].map((stat, i) => (
-              <li key={i}>
-                <Link
-                  href={stat.href}
-                  // `-my-1.5 py-1.5`: os três números tinham 32px de alvo,
-                  // abaixo do piso de 44. O resto da página é escrupulosa
-                  // com isso (logo, "ver todos", linhas do FAQ); estes
-                  // escaparam. A margem negativa devolve o espaço.
-                  className="group -my-1.5 flex items-baseline gap-2 py-1.5 transition-colors duration-200 ease-[--ease-suave] hover:text-foreground"
-                >
-                  <span className="titulo-display text-2xl text-primary sm:text-3xl">
-                    <NumeroAnimado valor={stat.n} />
-                  </span>
-                  {/* O rótulo já traz o número por causa do plural; aqui só
-                      interessa a palavra, então o número sai do texto. */}
-                  <span className="text-sm text-muted-foreground transition-colors duration-200 ease-[--ease-suave] group-hover:text-foreground">
-                    {stat.rotulo.replace(/^\d+\s*/, "")}
-                  </span>
-                </Link>
-              </li>
-            ))}
-            </ul>
+            <Suspense fallback={<NumerosCarregando />}>
+              <NumerosDoHero />
+            </Suspense>
           </div>
         </Container>
 
@@ -492,86 +632,9 @@ export default async function HomePage({
         </a>
       </section>
 
-      {/*
-        A seção só se chama "Notícias" quando TEM notícia.
-
-        `noticias` é evento + suplemento novo. Sem nenhum evento publicado,
-        o visitante via uma seção intitulada "Notícias", subtitulada
-        "eventos e suplementos novos", contendo três suplementos, com um
-        link "Ver eventos" pra uma página que diz "Nenhum evento aberto
-        agora". O nome, o subtítulo, o conteúdo e o destino discordavam
-        entre si — e logo abaixo vinha "Últimos suplementos" com mais seis,
-        o que dava nove cards do mesmo tipo em sequência.
-
-        Sem evento, ela vira "Novidades" e aponta pros suplementos, que é o
-        que ela de fato tem.
-      */}
-      {noticias.length > 0 && (
-        <SecaoHome
-          titulo={temEvento ? t("eventos.titulo") : t("eventos.tituloSemEvento")}
-          subtitulo={temEvento ? t("eventos.subtitulo") : t("eventos.subtituloSemEvento")}
-          verTodos={
-            temEvento
-              ? { href: "/eventos", texto: t("eventos.verTodos") }
-              : { href: "/suplementos", texto: t("suplementosRecentes.verTodos") }
-          }
-          respiro="amplo"
-        >
-          {noticias.length <= 3 ? (
-            <GradeAdaptavel
-              itens={noticias}
-              chave={(n) => n.chave}
-              render={renderNoticia}
-              temImagem={(n) => Boolean(n.tipo === "evento" ? n.evento.banner_url : n.suplemento.capa_url)}
-            />
-          ) : (
-            <>
-              {/* O item mais novo abre a seção em destaque, largo; o resto
-                  segue na trilha. Antes todos tinham o mesmo peso e nada
-                  dizia o que era novidade de verdade. */}
-              <div className="mb-4">{renderNoticia(noticias[0], true)}</div>
-              <Carrossel
-                itens={noticias.slice(1).map((n) => ({ chave: n.chave, conteudo: renderNoticia(n, false) }))}
-              />
-            </>
-          )}
-        </SecaoHome>
-      )}
-
-      {suplementos.length > 0 && (
-        <SecaoHome
-          titulo={t("suplementosRecentes.titulo")}
-          subtitulo={t("suplementosRecentes.subtitulo")}
-          verTodos={{ href: "/suplementos", texto: t("suplementosRecentes.verTodos") }}
-          fundo
-          respiro="justo"
-          sangra
-        >
-          <TrilhaSangrada>
-            {suplementos.map((s) => (
-              <li key={s.slug} className="w-[17rem] shrink-0 snap-start sm:w-[20rem]">
-                <SuplementoCard suplemento={s} />
-              </li>
-            ))}
-          </TrilhaSangrada>
-        </SecaoHome>
-      )}
-
-      {mesasAbertas.length > 0 && (
-        <SecaoHome
-          titulo={t("mesasAbertas.titulo")}
-          subtitulo={t("mesasAbertas.subtitulo")}
-          verTodos={{ href: "/mesas", texto: t("mesasAbertas.verTodas") }}
-          respiro="amplo"
-        >
-          <GradeAdaptavel
-            itens={mesasAbertas}
-            chave={(m) => m.slug}
-            variante="lista"
-            render={(mesa) => <MesaCard mesa={mesa} situacao={mesa.id ? situacoes.get(mesa.id) : undefined} />}
-          />
-        </SecaoHome>
-      )}
+      <Suspense fallback={null}>
+        <SecoesDeConteudo />
+      </Suspense>
 
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
       <Reveal className="textura-grao relative border-y border-border/50 bg-superficie py-20 sm:py-28">
