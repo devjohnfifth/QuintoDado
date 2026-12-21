@@ -845,36 +845,66 @@ export default async function HomePage({
                   cara do Quintão não sumiu do caminho de quem decide: ela
                   continua na ficha de dúvidas do FAQ, logo acima.
                 */}
+                {/*
+                  O botão mora NESTA coluna, com o texto que o justifica, e
+                  não embaixo do telefone.
+
+                  Embaixo do telefone ele virava parte do aparelho: a coluna
+                  lia como um objeto só — tela, botão, letrinha — e o pedido
+                  se confundia com a captura de tela que serve de prova. Aqui
+                  ele fecha o argumento que acabou de ser feito logo acima
+                  (o que você ganha, em três linhas), que é de onde um botão
+                  tira força.
+
+                  `w-full` só no celular: lá a coluna é a tela inteira e o
+                  alvo tem que caber no polegar. A partir do `sm` ele encolhe
+                  pro tamanho da própria frase, senão vira uma faixa âmbar de
+                  600px atravessando o painel.
+                */}
+                <div className="mt-8 flex flex-col items-start gap-2.5">
+                  <a
+                    href={SITE_LINKS.whatsappComunidade}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ variant: "marca", size: "lg", className: "w-full sm:w-auto" })}
+                  >
+                    <IconeWhatsApp className="size-4" />
+                    {t("comunidade.cta")}
+                  </a>
+                  <p className="text-xs text-muted-foreground">{t("comunidade.semCusto")}</p>
+                </div>
+
+                {/*
+                  A assinatura, de próprio punho.
+
+                  Aqui havia o bloco de foto redonda + duas linhas de legenda
+                  — a forma de "autor do post" que todo blog usa, e que faz a
+                  frase ler como metadado. Mas ela não é metadado: é a única
+                  frase da página em que uma pessoa fala por si, e vem no
+                  instante exato do pedido. Por isso fica DEPOIS do botão: é a
+                  última coisa dita, como numa carta.
+
+                  Em letra de mão isso se resolve antes de a frase ser lida. A
+                  cara do Quintão não sumiu do caminho de quem decide: ela
+                  continua na ficha de dúvidas do FAQ, logo acima.
+                */}
                 <p className="assinatura-mao mt-9">{t("comunidade.assinaturaMao")}</p>
               </div>
 
               {/*
-                A conversa fica NESTA coluna, grudada no botão, e não numa
-                seção própria: ela existe pra responder a última dúvida no
-                instante do clique. Numa faixa separada, mais acima, viraria
-                enfeite — aqui ela é a prova de que o grupo é conversa de
-                gente, não lista de transmissão.
+                A conversa fica aqui, ao lado do convite, e não numa seção
+                própria: ela existe pra responder a última dúvida no instante
+                do clique. Numa faixa separada, mais acima, viraria enfeite —
+                aqui ela é a prova de que o grupo é conversa de gente, não
+                lista de transmissão.
+
+                Centrada nas duas larguras. No celular a coluna ocupa a tela
+                inteira e o telefone tem 18,5rem fixos — alinhado à esquerda
+                ele ficava encostado numa borda com um vão morto do outro
+                lado, parecendo desencaixado. Aparelho se olha de frente.
               */}
-              {/* `items-center` nas duas larguras. No celular a coluna ocupa
-                  a tela inteira e o telefone tem 18,5rem fixos — alinhado à
-                  esquerda ele ficava encostado numa borda com um vão morto do
-                  outro lado, parecendo desencaixado. Aparelho se olha de
-                  frente. */}
-              <div className="flex w-full shrink-0 flex-col items-center gap-5 lg:w-auto">
+              <div className="flex w-full shrink-0 justify-center lg:w-auto">
                 <ConversaTaverna />
-                <a
-                  href={SITE_LINKS.whatsappComunidade}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  // O botão para na largura do telefone: coluna centrada com um botão
-                  // correndo de borda a borda faz os dois lerem como peças de
-                  // blocos diferentes.
-                  className={buttonVariants({ variant: "marca", size: "lg", className: "w-full max-w-[18.5rem] lg:max-w-none" })}
-                >
-                  <IconeWhatsApp className="size-4" />
-                  {t("comunidade.cta")}
-                </a>
-                <p className="text-center text-xs text-muted-foreground">{t("comunidade.semCusto")}</p>
               </div>
             </div>
           </div>
