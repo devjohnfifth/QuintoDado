@@ -86,7 +86,7 @@ async function AcoesDaConta() {
         // dedo é alvo curto; no mouse, 36 é o certo.
         <Link
           href="/entrar"
-          className={buttonVariants({ variant: "marca", className: "h-11 px-4 sm:h-9" })}
+          className={buttonVariants({ variant: "marca", className: "h-11 rounded-full px-4 sm:h-9" })}
         >
           {t("entrar")}
         </Link>
@@ -107,45 +107,58 @@ async function AcoesDaConta() {
 function AcoesCarregando() {
   return (
     <>
-      <div aria-hidden className="h-11 w-24 rounded-md bg-muted/40 sm:h-9" />
+      <div aria-hidden className="h-11 w-24 rounded-full bg-muted/40 sm:h-9" />
       <div aria-hidden className="size-11 lg:hidden" />
     </>
   );
 }
 
 export function SiteHeader() {
-  // `barra-assenta` e `barra-encolhe` são ligadas à rolagem: a barra baixa de
-  // 64 pra 52px e ganha sombra conforme a página desce, pra devolver altura ao
-  // conteúdo sem sumir com a navegação.
+  /*
+    Duas pílulas, não uma barra.
+
+    A barra de ponta a ponta cortava a foto do herói com uma faixa reta no
+    topo — e era por isso que ela precisava nascer invisível e só aparecer
+    depois de rolar (ver `barra-assenta` no globals.css). A pílula flutua
+    sobre a cena: a foto passa em volta dela, então o vidro pode estar aceso
+    desde o primeiro quadro, e o cabeçalho existe de verdade já no topo.
+
+    São duas, e não uma centralizada, porque as metades têm donos
+    diferentes: à esquerda a marca e para onde ir; à direita quem você é e
+    o que fazer agora. Grudadas numa barra só, as duas disputam a mesma
+    linha e nenhuma manda.
+
+    `barra-encolhe` continua: a altura cai de 64 pra 52px conforme a página
+    desce, devolvendo tela ao conteúdo sem sumir com a navegação.
+  */
   return (
-    <header id="cabecalho-site" className="barra-assenta sticky top-0 z-40 border-b border-transparent bg-transparent backdrop-blur-0 supports-backdrop-filter:bg-transparent">
-      {/* Largura própria: segue a coluna do conteúdo (que tem a margem de 10vw),
-          mas nunca fica abaixo de 60rem — senão logo, menu e conta não cabem
-          numa linha só em telas largas, onde os 10vw comem muito espaço. */}
-      <div className={`barra-encolhe ${LARGURA_SITE} flex h-16 items-center justify-between gap-4`}>
-        <Link
-          href="/"
-          // `-my-1.5 py-1.5`: o logo tem 32px de altura e é o atalho pra
-          // home no celular. O padding sobe o alvo pra 44 e a margem
-          // negativa devolve o espaço, então o cabeçalho não cresce.
-          className="group -my-1.5 flex shrink-0 items-center gap-2 whitespace-nowrap py-1.5 font-heading text-lg font-bold tracking-tight"
-        >
-          <Image
-            src={logo5d}
-            alt=""
-            priority
-            className="h-8 w-8 rounded-md transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3"
-          />
-          {/* Branco, não gradiente. O botão "Entrar" ao lado é âmbar sólido
-              — a ação da barra. Dois âmbares lado a lado e nenhum lidera;
-              o monograma em branco deixa a hierarquia óbvia. O gradiente
-              recortado continua no rodapé, onde não disputa com nada. */}
-          <span className="text-foreground">Quinto Dado</span>
-        </Link>
+    <header id="cabecalho-site" className="pointer-events-none sticky top-0 z-40">
+      <div className={`barra-encolhe ${LARGURA_SITE} flex h-16 items-center justify-between gap-3`}>
+        {/* Pílula da esquerda: marca + navegação */}
+        <div className="pilula pointer-events-auto flex min-w-0 items-center gap-0.5 p-1.5">
+          <Link
+            href="/"
+            // `px-2 py-1.5` com o logo de 32px dá 44 de alvo sem engordar a
+            // pílula: o padding dela já conta na altura total.
+            className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-2 py-1.5 font-heading text-lg font-bold tracking-tight"
+          >
+            <Image
+              src={logo5d}
+              alt=""
+              priority
+              className="h-8 w-8 rounded-md transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3"
+            />
+            {/* Branco, não gradiente. O botão "Entrar" na pílula ao lado é
+                âmbar sólido — a ação da barra. Dois âmbares lado a lado e
+                nenhum lidera. */}
+            <span className="text-foreground">Quinto Dado</span>
+          </Link>
 
-        <DesktopNav />
+          <DesktopNav />
+        </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        {/* Pílula da direita: conta e ação */}
+        <div className="pilula pointer-events-auto flex shrink-0 items-center gap-1 p-1.5">
           <Suspense fallback={<AcoesCarregando />}>
             <AcoesDaConta />
           </Suspense>

@@ -39,7 +39,7 @@ export function MobileNav({ logado }: { logado: boolean }) {
       {/* `size-11` no gatilho: o botão só existe no celular, então não há
           caso em que os 40px do `size="icon"` sejam o tamanho certo aqui. */}
       <SheetTrigger
-        render={<Button variant="ghost" size="icon" className="size-11 lg:hidden" />}
+        render={<Button variant="ghost" size="icon" className="size-11 rounded-full lg:hidden" />}
         aria-label={aberto ? t("fecharMenu") : t("abrirMenu")}
       >
         <Menu className="size-5" />

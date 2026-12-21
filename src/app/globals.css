@@ -713,6 +713,38 @@ select:focus-visible,
  * rola: fundo, desfoque e borda aparecem juntos. Antes ela já chegava com
  * fundo sólido, cortando a foto do herói com uma faixa reta no topo.
  */
+/*
+ * O cabecalho e DUAS PILULAS, nao uma barra.
+ *
+ * Uma barra de ponta a ponta corta a foto do heroi com uma faixa reta no
+ * topo - era por isso que ela nascia invisivel e so assentava depois de
+ * rolar. A pilula nao tem esse problema: ela flutua sobre a cena, a foto
+ * passa em volta, e o vidro ja pode estar aceso desde o primeiro quadro.
+ *
+ * Sao duas porque as duas metades tem donos diferentes: a esquerda a marca
+ * e para onde ir; a direita quem voce e e o que fazer agora. Numa barra so,
+ * essas duas coisas competem pela mesma linha e nada manda.
+ */
+.pilula {
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--qd-texto) 9%, transparent);
+  background: color-mix(in oklch, var(--qd-superficie-1) 68%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 80%);
+}
+
+/*
+ * Rolando, o vidro fecha: mais opaco e com sombra mais funda, pra pilula
+ * nao sumir quando o que passa atras dela e texto claro em vez da foto.
+ */
+@keyframes pilula-assenta {
+  to {
+    background: color-mix(in oklch, var(--qd-superficie-1) 90%, transparent);
+    border-color: color-mix(in oklch, var(--qd-texto) 14%, transparent);
+    box-shadow: 0 16px 38px -16px rgb(0 0 0 / 92%);
+  }
+}
+
 @keyframes barra-assenta {
   to {
     background-color: color-mix(in oklch, var(--qd-fundo) 82%, transparent);
@@ -737,6 +769,11 @@ select:focus-visible,
     }
     .barra-assenta {
       animation: barra-assenta linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+    .pilula {
+      animation: pilula-assenta linear both;
       animation-timeline: scroll(root);
       animation-range: 0 140px;
     }

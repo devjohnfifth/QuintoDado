@@ -23,27 +23,27 @@ export function DesktopNav() {
     <nav className="hidden items-center gap-0.5 text-sm lg:flex">
       {links.map((link) => {
         const ativo = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        /*
+          Dentro da pílula o marcador do item ativo virou uma PASTILHA
+          preenchida, no lugar do ponto de luz que havia antes.
+          O ponto era um alfinete de 4px pendurado sob o texto: numa
+          barra reta ele tinha régua pra se apoiar, mas dentro de uma
+          pílula de cantos redondos ele fica solto, sem nada a que se
+          alinhar. A pastilha repete a forma da própria pílula, que é o
+          que o olho já está lendo ali.
+        */
         return (
           <Link
             key={link.href}
             href={link.href}
             aria-current={ativo ? "page" : undefined}
-            className={`group relative whitespace-nowrap px-2.5 py-2 font-medium transition-colors xl:px-3 ${
-              ativo ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            className={`whitespace-nowrap rounded-full px-3 py-2 font-medium transition-colors duration-200 ease-[--ease-suave] ${
+              ativo
+                ? "bg-foreground/[0.08] text-foreground"
+                : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground"
             }`}
           >
             {link.label}
-            {/*
-              O item ativo é marcado por um PONTO de luz, não por régua
-              sublinhada. Sublinhado que cresce com `scale-x` é o hover mais
-              comum que existe, e em gradiente ainda por cima.
-            */}
-            <span
-              aria-hidden
-              className={`absolute inset-x-0 -bottom-0.5 mx-auto size-1 rounded-full bg-primary transition-[opacity,transform] duration-200 ease-[--ease-suave] ${
-                ativo ? "scale-100 opacity-100" : "scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-60"
-              }`}
-            />
           </Link>
         );
       })}
