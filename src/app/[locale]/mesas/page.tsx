@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { usuarioDaSessao } from "@/lib/supabase/usuario-da-sessao";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { Reveal } from "@/components/site/reveal";
+import { FiltroMesas, type ContagemMesas } from "@/components/site/filtro-mesas";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
 import { Container } from "@/components/site/container";
 import { CapaPagina } from "@/components/site/capa-pagina";
@@ -55,27 +56,32 @@ async function buscarSistemasFavoritos(): Promise<Set<string>> {
   return new Set(perfil?.sistemas_favoritos ?? []);
 }
 
-async function buscarMesas(filtros: Filtros, favoritos: Set<string>): Promise<MesaCardData[]> {
+/**
+ * Traz TODAS as mesas abertas, sem filtro.
+ *
+ * Antes cada filtro virava um `.eq()` na consulta. Parecia mais
+ * eficiente e custava a informação que mais importa na tela: quantas
+ * mesas existem em cada opção. Sem isso os chips não têm número, e sem
+ * número o filtro volta a ser uma caixa fechada — a pessoa escolhe
+ * "presencial" pra descobrir que não tem nenhuma.
+ *
+ * São dezenas de linhas, não milhares. Filtrar e contar em memória sai
+ * mais barato que as duas idas ao banco que a alternativa exigiria.
+ */
+async function buscarMesas(favoritos: Set<string>): Promise<MesaCardData[]> {
   if (!isSupabaseConfigured()) {
     console.warn("[/mesas] Supabase não configurado — mostrando estado vazio (ver .env.example).");
     return [];
   }
 
   const supabase = await createClient();
-  let query = supabase
+  const query = supabase
     .from("mesas")
     .select(
       "sistema_id, id, slug, titulo, sinopse, tipo, modalidade, cidade_uf, classificacao, nivel_experiencia, preco_centavos, frequencia, qtd_sessoes, data_inicio, horario_inicio, horario_fim, vagas_total, min_jogadores, banner_url, link_externo, sistemas(nome, slug), sistema_outro, vagas_preenchidas, jogadores_aprovados, eventos(titulo), profiles!mesas_mestre_id_fkey(nome_exibicao, avatar_url)",
     )
     .in("status", ["publicada", "confirmada", "em_andamento"])
     .order("data_inicio", { ascending: true });
-
-  if (filtros.sistema) query = query.eq("sistemas.slug", filtros.sistema);
-  if (filtros.modalidade === "online" || filtros.modalidade === "presencial") {
-    query = query.eq("modalidade", filtros.modalidade);
-  }
-  if (filtros.preco === "gratis") query = query.eq("preco_centavos", 0);
-  if (filtros.preco === "pago") query = query.gt("preco_centavos", 0);
 
   const { data, error } = await query;
 
@@ -84,14 +90,7 @@ async function buscarMesas(filtros: Filtros, favoritos: Set<string>): Promise<Me
     return [];
   }
 
-  // O filtro por sistemas.slug acima é um inner-join implícito do PostgREST
-  // só quando a FK é obrigatória; como sistema_id aceita null (mesa "outro"),
-  // filtra de novo em memória pra garantir que só sobra o sistema escolhido.
-  const filtradas = (
-    filtros.sistema
-      ? (data ?? []).filter((m) => (m as unknown as MesaCardData).sistemas?.slug === filtros.sistema)
-      : (data ?? [])
-  ) as unknown as MesaCardData[];
+  const filtradas = (data ?? []) as unknown as MesaCardData[];
 
   // Mesas dos sistemas favoritos do usuário logado sobem pro topo — a data
   // continua sendo o critério de ordem dentro de cada grupo (favorita ou
@@ -110,22 +109,6 @@ async function buscarMesas(filtros: Filtros, favoritos: Set<string>): Promise<Me
   return lotadasPorUltimo(filtradas);
 }
 
-async function buscarSistemasComMesaAberta(): Promise<{ nome: string; slug: string }[]> {
-  if (!isSupabaseConfigured()) return [];
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("mesas")
-    .select("sistemas(nome, slug)")
-    .in("status", ["publicada", "confirmada", "em_andamento"]);
-
-  const vistos = new Map<string, { nome: string; slug: string }>();
-  for (const linha of data ?? []) {
-    const sistema = (linha as unknown as { sistemas: { nome: string; slug: string } | null }).sistemas;
-    if (sistema && !vistos.has(sistema.slug)) vistos.set(sistema.slug, sistema);
-  }
-  return [...vistos.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-}
-
 async function ehAdmin() {
   if (!isSupabaseConfigured()) return false;
   const user = await usuarioDaSessao();
@@ -138,6 +121,44 @@ async function ehAdmin() {
     .eq("id", user.id)
     .maybeSingle();
   return perfil?.papel === "admin";
+}
+
+/** Aplica os filtros da URL sobre o conjunto já carregado. */
+function aplicarFiltros(mesas: MesaCardData[], filtros: Filtros): MesaCardData[] {
+  return mesas.filter((mesa) => {
+    if (filtros.modalidade === "online" || filtros.modalidade === "presencial") {
+      if (mesa.modalidade !== filtros.modalidade) return false;
+    }
+    if (filtros.preco === "gratis" && (mesa.preco_centavos ?? 0) !== 0) return false;
+    if (filtros.preco === "pago" && (mesa.preco_centavos ?? 0) <= 0) return false;
+    if (filtros.sistema && mesa.sistemas?.slug !== filtros.sistema) return false;
+    return true;
+  });
+}
+
+/**
+ * Quantas mesas em cada opção de filtro — o número que vai no chip.
+ *
+ * Conta sempre sobre o conjunto INTEIRO, não sobre o já filtrado: o chip
+ * precisa dizer quantas mesas aquela opção tem, não quantas sobrariam se
+ * somada à escolha atual. Contar sobre o filtrado zera tudo que não foi
+ * escolhido e transforma a fileira numa fileira de zeros.
+ */
+function contarMesas(mesas: MesaCardData[]): ContagemMesas {
+  const modalidade: Record<string, number> = {};
+  const preco: Record<string, number> = { gratis: 0, pago: 0 };
+  const sistema: Record<string, { nome: string; n: number }> = {};
+
+  for (const mesa of mesas) {
+    if (mesa.modalidade) modalidade[mesa.modalidade] = (modalidade[mesa.modalidade] ?? 0) + 1;
+    preco[(mesa.preco_centavos ?? 0) > 0 ? "pago" : "gratis"] += 1;
+    const s = mesa.sistemas;
+    if (s?.slug) {
+      sistema[s.slug] = { nome: s.nome, n: (sistema[s.slug]?.n ?? 0) + 1 };
+    }
+  }
+
+  return { total: mesas.length, modalidade, preco, sistema } as unknown as ContagemMesas;
 }
 
 export default async function MesasPage({
@@ -153,11 +174,12 @@ export default async function MesasPage({
   const t = await getTranslations("Mesas");
   const tPag = await getTranslations("Paginacao");
   const sistemasFavoritos = await buscarSistemasFavoritos();
-  const [todasMesas, admin, sistemas] = await Promise.all([
-    buscarMesas(filtros, sistemasFavoritos),
+  const [todasAsMesas, admin] = await Promise.all([
+    buscarMesas(sistemasFavoritos),
     ehAdmin(),
-    buscarSistemasComMesaAberta(),
   ]);
+  const contagem = contarMesas(todasAsMesas);
+  const todasMesas = aplicarFiltros(todasAsMesas, filtros);
   const temFiltroAtivo = Boolean(filtros.sistema || filtros.modalidade || filtros.preco);
   // Paginação em memória: a ordenação por sistema favorito depende do
   // conjunto todo (ver buscarMesas), então a fatia sai depois dela.
@@ -182,46 +204,7 @@ export default async function MesasPage({
     />
     <Container className="py-12">
       <Reveal>
-        <form className="flex flex-wrap gap-3" aria-label={t("filtros.label")}>
-          <select
-            name="sistema"
-            defaultValue={filtros.sistema ?? ""}
-            className="h-10 rounded-full border border-border bg-card/60 px-4 text-sm"
-          >
-            <option value="">{t("filtros.todosSistemas")}</option>
-            {sistemas.map((s) => (
-              <option key={s.slug} value={s.slug}>
-                {s.nome}
-              </option>
-            ))}
-          </select>
-          <select
-            name="modalidade"
-            defaultValue={filtros.modalidade ?? ""}
-            className="h-10 rounded-full border border-border bg-card/60 px-4 text-sm"
-          >
-            <option value="">{t("filtros.todasModalidades")}</option>
-            <option value="online">{t("filtros.online")}</option>
-            <option value="presencial">{t("filtros.presencial")}</option>
-          </select>
-          <select
-            name="preco"
-            defaultValue={filtros.preco ?? ""}
-            className="h-10 rounded-full border border-border bg-card/60 px-4 text-sm"
-          >
-            <option value="">{t("filtros.qualquerPreco")}</option>
-            <option value="gratis">{t("filtros.gratuitas")}</option>
-            <option value="pago">{t("filtros.pagas")}</option>
-          </select>
-          <button type="submit" className={buttonVariants({ variant: "marca" })}>
-            {t("filtros.filtrar")}
-          </button>
-          {temFiltroAtivo && (
-            <Link href="/mesas" className={buttonVariants({ variant: "ghost", className: "rounded-full" })}>
-              {t("filtros.limpar")}
-            </Link>
-          )}
-        </form>
+        <FiltroMesas contagem={contagem} filtros={filtros} />
       </Reveal>
 
       <Reveal className="mt-6">

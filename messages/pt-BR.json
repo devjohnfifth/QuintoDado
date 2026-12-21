@@ -313,7 +313,10 @@
       "filtrar": "Filtrar",
       "limpar": "Limpar filtros",
       "semResultadoTitulo": "Nenhuma mesa com esse filtro",
-      "semResultadoCorpo": "Tenta limpar algum filtro ou volta mais tarde — mesa nova pode abrir a qualquer momento."
+      "semResultadoCorpo": "Tenta limpar algum filtro ou volta mais tarde — mesa nova pode abrir a qualquer momento.",
+      "porModalidade": "Onde",
+      "porValor": "Valor",
+      "porSistema": "Sistema"
     },
     "gratuita": "Gratuita",
     "vagas": "{vagas, plural, one {# vaga} other {# vagas}}",
