@@ -182,7 +182,30 @@
       "assinaturaNome": "Mestre Quintão",
       "titulo": "A comunidade do Quinto Dado",
       "corpo": "Um grupo no WhatsApp onde eu aviso das mesas novas, solto material antes e a galera combina jogo — de mesa e de tela.",
-      "cta": "Entrar no grupo do WhatsApp"
+      "cta": "Entrar no grupo do WhatsApp",
+      "conversa": {
+        "grupo": "Comunidade Quinto Dado",
+        "presenca": "Quintão, Kharmans e mais 40",
+        "rotuloEu": "você",
+        "falas": [
+          {
+            "de": "Mestre Quintão",
+            "texto": "Mesa nova de Fabula Ultima no ar: Herdeiros da Supernova. Falta 1 pra fechar!"
+          },
+          {
+            "de": "Kharmans",
+            "texto": "No sábado tem one-shot no Valeu Natalina. +16, começa 19h."
+          },
+          {
+            "eu": true,
+            "texto": "Nunca joguei. Posso entrar mesmo assim?"
+          },
+          {
+            "de": "Mestre Quintão",
+            "texto": "Pode e deve. Sem livro, sem leitura — a gente monta tua ficha junto."
+          }
+        ]
+      }
     },
     "trilha": {
       "ato": "Ato II · O caminho",

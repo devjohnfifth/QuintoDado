@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { SITE_LINKS } from "@/lib/site-links";
 import { Reveal } from "@/components/site/reveal";
 import { TrilhaCasas } from "@/components/site/trilha-casas";
+import { ConversaTaverna } from "@/components/site/conversa-taverna";
 import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { GradeAdaptavel } from "@/components/site/grade-adaptavel";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
@@ -808,7 +809,15 @@ export default async function HomePage({
                 </figure>
               </div>
 
-              <div className="flex w-full shrink-0 flex-col items-start gap-3 lg:w-auto lg:items-center">
+              {/*
+                A conversa fica NESTA coluna, grudada no botão, e não numa
+                seção própria: ela existe pra responder a última dúvida no
+                instante do clique. Numa faixa separada, mais acima, viraria
+                enfeite — aqui ela é a prova de que o grupo é conversa de
+                gente, não lista de transmissão.
+              */}
+              <div className="flex w-full shrink-0 flex-col items-start gap-5 lg:w-auto lg:items-center">
+                <ConversaTaverna />
                 <a
                   href={SITE_LINKS.whatsappComunidade}
                   target="_blank"
