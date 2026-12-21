@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Container } from "@/components/site/container";
+import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { BlocoFechamento } from "@/components/site/bloco-fechamento";
 import { CIDADES_PRESENCIAIS, SLUG_CIDADE, cidadeDoSlug } from "@/lib/mesas/cidades";
 import { jsonLdSeguro } from "@/lib/json-ld";
@@ -98,7 +98,7 @@ export default async function PresencialCidadePage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(breadcrumbLd) }} />
 
-      <section className="relative overflow-hidden">
+      <section className={`${HEROI_SOB_CABECALHO} relative overflow-hidden`}>
         {/* Só as cidades com foto própria ganham fundo. Nas outras o herói
             fica com a textura da marca — melhor um fundo neutro que a praça
             de outra cidade. */}

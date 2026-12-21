@@ -20,7 +20,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Container } from "@/components/site/container";
+import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { Selo } from "@/components/site/selo";
 import { CadeirasVagas } from "@/components/site/cadeiras-vagas";
 import { FundoSemImagem } from "@/components/site/card-midia";
@@ -354,7 +354,7 @@ export default async function MesaDetalhePage({
       {/* A capa sangra de borda a borda e o título fica em cima dela. Sem
           banner entra o fundo gerado por slug, então toda mesa tem capa —
           antes, mesa sem arte abria com o título solto no escuro. */}
-      <section className="textura-grao relative isolate flex min-h-[22rem] items-end overflow-hidden sm:min-h-[27rem]">
+      <section className={`${HEROI_SOB_CABECALHO} textura-grao relative isolate flex min-h-[22rem] items-end overflow-hidden sm:min-h-[27rem]`}>
         <div aria-hidden className="absolute inset-0 -z-20">
           {mesa.banner_url ? (
             <Image src={mesa.banner_url} alt="" fill className="object-cover" sizes="100vw" priority />

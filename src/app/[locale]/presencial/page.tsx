@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { permanentRedirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import pracaSete from "@/assets/presencial/praca-sete.webp";
-import { Container } from "@/components/site/container";
+import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { BlocoFechamento } from "@/components/site/bloco-fechamento";
 import { SLUG_CIDADE, cidadeDoSlug, listaDeCidades } from "@/lib/mesas/cidades";
 import { buttonVariants } from "@/components/ui/button";
@@ -74,7 +74,7 @@ export default async function PresencialPage({
 
   return (
     <>
-      <section className="relative overflow-hidden">
+      <section className={`${HEROI_SOB_CABECALHO} relative overflow-hidden`}>
         <div className="absolute inset-0 -z-10">
           <Image src={pracaSete} alt="" fill priority className="object-cover opacity-70" sizes="100vw" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background" />

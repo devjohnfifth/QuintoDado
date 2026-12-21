@@ -7,7 +7,8 @@ import { BarraComunidadeMovel } from "@/components/site/barra-comunidade-movel";
 import { Link } from "@/i18n/navigation";
 import { SITE_LINKS } from "@/lib/site-links";
 import { Reveal } from "@/components/site/reveal";
-import { Container } from "@/components/site/container";
+import { TrilhaCasas } from "@/components/site/trilha-casas";
+import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { GradeAdaptavel } from "@/components/site/grade-adaptavel";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
 import { minhasInscricoes } from "@/lib/mesas/minhas-inscricoes";
@@ -467,7 +468,7 @@ export default async function HomePage({
         mora numa coluna à esquerda e a foto fica com o resto da tela de
         verdade, em vez de morrer atrás de um degradê radial.
       */}
-      <section id="heroi" className="textura-grao relative isolate flex min-h-[52svh] items-end overflow-hidden">
+      <section id="heroi" className={`${HEROI_SOB_CABECALHO} textura-grao relative isolate flex min-h-[52svh] items-end overflow-hidden`}>
         {/*
           A foto passou de 60% pra inteira. Quem segura o contraste agora é um
           degradê DIRECIONAL: pesado à esquerda, onde mora o texto, e aberto à
@@ -635,6 +636,8 @@ export default async function HomePage({
       <Suspense fallback={null}>
         <SecoesDeConteudo />
       </Suspense>
+
+      <TrilhaCasas />
 
       {/* FAQ — também vira dado estruturado FAQPage logo abaixo */}
       <Reveal className="textura-grao relative border-y border-border/50 bg-superficie py-20 sm:py-28">

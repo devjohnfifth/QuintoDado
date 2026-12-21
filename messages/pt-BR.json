@@ -183,6 +183,33 @@
       "titulo": "A comunidade do Quinto Dado",
       "corpo": "Um grupo no WhatsApp onde eu aviso das mesas novas, solto material antes e a galera combina jogo — de mesa e de tela.",
       "cta": "Entrar no grupo do WhatsApp"
+    },
+    "trilha": {
+      "ato": "Ato II · O caminho",
+      "titulo": "Do sofá à mesa em quatro casas.",
+      "subtitulo": "Nenhuma delas exige que você já saiba jogar.",
+      "casas": [
+        {
+          "selo": "1",
+          "titulo": "Escolhe a mesa",
+          "texto": "one-shot ou campanha, online ou na sua cidade"
+        },
+        {
+          "selo": "2",
+          "titulo": "Responde a ficha",
+          "texto": "rapidinha, e com linhas e véus"
+        },
+        {
+          "selo": "3",
+          "titulo": "O mestre aprova",
+          "texto": "e te chama no grupo da mesa"
+        },
+        {
+          "selo": "★",
+          "titulo": "Sessão zero",
+          "texto": "a gente combina tudo e a história começa"
+        }
+      ]
     }
   },
   "Sobre": {

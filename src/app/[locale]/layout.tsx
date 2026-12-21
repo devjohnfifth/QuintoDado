@@ -107,10 +107,19 @@ export default async function LocaleLayout({
             {nav("pularParaConteudo")}
           </a>
           <div className="relative isolate flex min-h-screen flex-col">
-            {/* Halo de marca: o azul e o roxo presentes no alto de qualquer
-                página, atrás de tudo. Sem ele o site abria preto chapado e a
-                paleta só aparecia em botão e selo. */}
-            <div aria-hidden className="halo-marca pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem]" />
+            {/*
+                O halo de marca saiu daqui: eram dois radiais, ambar a
+                esquerda e roxo a direita, no alto de TODA pagina. Com o
+                cabecalho em pilula flutuando sobre a foto do heroi, ele
+                deixou de ser um brilho atras do conteudo e virou uma faixa
+                laranja-pra-roxo atravessada no topo, logo atras das pilulas.
+
+                A pilula ja resolve o que o halo resolvia: o topo nao abre
+                mais preto chapado, porque tem vidro e marca ali. O utilitario
+                continua no globals.css — o 404 da raiz ainda usa, e la ele
+                faz sentido: aquela pagina e um documento proprio, sem heroi
+                e sem foto nenhuma pra dar cor.
+            */}
             <SiteHeader />
             <main id="conteudo" className="flex-1">
               {children}

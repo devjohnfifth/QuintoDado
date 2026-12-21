@@ -21,6 +21,29 @@ import type { ElementType, ReactNode } from "react";
  */
 export const LARGURA_SITE = "mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12 xl:px-16";
 
+/**
+ * Puxa uma seção de topo pra DEBAIXO do cabeçalho.
+ *
+ * O cabeçalho é sticky, então ele ocupa 4rem no fluxo. Enquanto a barra
+ * cheia existia, esse espaço era preenchido por ela e pelo halo de marca,
+ * e ninguém percebia. Com o cabeçalho em duas pílulas flutuantes e o halo
+ * removido, o mesmo espaço virou uma FAIXA PRETA de 64px no alto da
+ * página, com a foto do herói começando só depois dela.
+ *
+ * Pílula que flutua pede conteúdo passando por baixo. Esta margem negativa
+ * devolve os 4rem pra foto, que volta a sangrar até o topo da tela.
+ *
+ * O `pt-16` devolve o mesmo tanto por dentro: sem ele a foto subia e
+ * levava o conteúdo junto, e numa seção que não é ancorada embaixo (a
+ * de /presencial, por exemplo) o título ia parar colado nas pílulas.
+ * A foto sangra até o topo; o texto fica exatamente onde estava.
+ *
+ * Só vai em seção de topo COM imagem de fundo. Página que abre com texto
+ * (termos, suplementos) continua sem isso — lá o conteúdo ficaria escondido
+ * atrás das pílulas.
+ */
+export const HEROI_SOB_CABECALHO = "-mt-16 pt-16";
+
 const LARGURAS = {
   /** Largura do site: header, rodapé, listas e grades. */
   padrao: LARGURA_SITE,

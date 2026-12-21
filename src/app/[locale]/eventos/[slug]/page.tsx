@@ -18,7 +18,7 @@ import {
   periodoParaJsonLd,
 } from "@/lib/eventos/periodo";
 import { MesaCard, type MesaCardData } from "@/components/site/mesa-card";
-import { Container } from "@/components/site/container";
+import { Container, HEROI_SOB_CABECALHO } from "@/components/site/container";
 import { FundoSemImagem } from "@/components/site/card-midia";
 import { GradeAdaptavel } from "@/components/site/grade-adaptavel";
 import { BarraAcaoMovel } from "@/components/site/barra-acao-movel";
@@ -272,7 +272,7 @@ export default async function EventoDetalhePage({
       {/* Capa sangrada, com a data em bloco de calendário ao lado do título:
           num evento, a data é a informação que decide, e ela estava perdida
           no meio de uma fileira de pílulas cinzas. */}
-      <section className="textura-grao relative isolate flex min-h-[22rem] items-end overflow-hidden sm:min-h-[28rem]">
+      <section className={`${HEROI_SOB_CABECALHO} textura-grao relative isolate flex min-h-[22rem] items-end overflow-hidden sm:min-h-[28rem]`}>
         <div aria-hidden className="absolute inset-0 -z-20">
           {evento.banner_url ? (
             <Image src={evento.banner_url} alt="" fill className="object-cover" sizes="100vw" priority />
