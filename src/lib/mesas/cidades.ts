@@ -35,32 +35,34 @@ export const SLUG_CIDADE: Record<CidadePresencial, string> = {
 
 
 /**
- * Onde cada cidade cai no mapa do Brasil (`<MapaDoReino />`).
+ * Onde cada cidade fica, em latitude e longitude de verdade.
  *
- * As coordenadas estão nas unidades do viewBox 0 0 480 520, convertidas de
- * latitude/longitude reais: x = 20 + (lon + 74) * 11,1 e
- * y = 25 + (5,3 - lat) * 12,29. Não são chute — é o enquadramento do próprio
- * traçado, do extremo oeste do Acre ao Cabo Branco, de Roraima ao Chuí.
+ * Antes isto era um par de números no sistema de coordenadas do SVG,
+ * calculado à mão uma vez e colado aqui. Dois problemas: ninguém consegue
+ * conferir se `x: 334` é mesmo Belo Horizonte, e trocar o desenho do mapa
+ * invalidava os cinco pontos em silêncio.
  *
- * `lado` diz de que lado do ponto o nome é escrito. No Sudeste as cinco
- * capitais caem quase umas em cima das outras: com todos os nomes à
- * direita, "Rio de Janeiro" encostava em "São Paulo". Jogar os dois de
- * baixo pra dentro do mapa desempilha sem mexer nas coordenadas, que são
- * geográficas e não podem ser empurradas pra caber.
+ * Agora guarda o dado real — o que se acha em qualquer fonte — e quem
+ * converte pro desenho é `projetar()`, em silhueta-brasil.ts. Mapa novo só
+ * precisa de uma projeção nova; as cidades seguem certas.
+ *
+ * `lado` diz de que lado do ponto o nome é escrito. No Sudeste as capitais
+ * caem quase umas sobre as outras: com todos os nomes à direita,
+ * "Rio de Janeiro" encostava em "São Paulo".
  *
  * É `Record<CidadePresencial, …>`, e não um objeto solto, PARA QUE O
- * TYPESCRIPT COBRE: cidade nova em `CIDADES_PRESENCIAIS` sem ponto aqui não
- * compila. Sem isso ela entraria na listagem e sumiria do mapa calada.
+ * TYPESCRIPT COBRE: cidade nova em `CIDADES_PRESENCIAIS` sem coordenada aqui
+ * não compila. Sem isso ela entraria na listagem e sumiria do mapa calada.
  */
-export const PONTO_NO_MAPA: Record<
+export const CIDADE_NO_MAPA: Record<
   CidadePresencial,
-  { x: number; y: number; lado: "direita" | "esquerda" }
+  { lat: number; lon: number; lado: "direita" | "esquerda" }
 > = {
-  Fortaleza: { x: 414, y: 136, lado: "direita" },
-  "Belo Horizonte": { x: 334, y: 335, lado: "direita" },
-  "Rio de Janeiro": { x: 362, y: 371, lado: "direita" },
-  "São Paulo": { x: 328, y: 384, lado: "esquerda" },
-  Curitiba: { x: 303, y: 408, lado: "esquerda" },
+  Fortaleza: { lat: -3.7319, lon: -38.5267, lado: "direita" },
+  "Belo Horizonte": { lat: -19.9167, lon: -43.9345, lado: "direita" },
+  "Rio de Janeiro": { lat: -22.9068, lon: -43.1729, lado: "direita" },
+  "São Paulo": { lat: -23.5505, lon: -46.6333, lado: "esquerda" },
+  Curitiba: { lat: -25.4284, lon: -49.2733, lado: "esquerda" },
 };
 
 /** Caminho de volta: slug da URL para o nome gravado no banco. */

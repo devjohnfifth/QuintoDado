@@ -19,6 +19,7 @@ import { hojeNoBrasil } from "@/lib/mesas/horario";
 import { listaDeCidades } from "@/lib/mesas/cidades";
 import { SuplementoCard } from "@/components/site/suplemento-card";
 import { Carrossel } from "@/components/site/carrossel";
+import { EstanteSuplementos } from "@/components/site/estante-suplementos";
 import { NumeroAnimado } from "@/components/site/numero-animado";
 import { D20MarcaDagua } from "@/components/site/d20-marca-dagua";
 import { EventoCard, type EventoCardData } from "@/components/site/evento-card";
@@ -30,7 +31,6 @@ import { jsonLdSeguro } from "@/lib/json-ld";
 import mestreQuintao from "@/assets/brand/mestre-quintao.webp";
 import grupoJogandoRpg from "@/assets/brand/grupo-jogando-rpg.jpg";
 import { DadoQueSegue } from "@/components/site/dado-que-segue";
-import { TrilhaSangrada } from "@/components/site/trilha-sangrada";
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const jsonLd = {
@@ -406,23 +406,15 @@ async function SecoesDeConteudo() {
         </SecaoHome>
       )}
 
+      {/*
+        Os suplementos saem do molde de `SecaoHome` e viram estante: peças
+        de pé, com lombada, apoiadas numa tábua. Eram a TERCEIRA fileira
+        seguida de cards deitados 16:9 na mesma página — a seção de cima
+        usa a mesma forma, e três iguais em sequência leem como template.
+        Detalhe em estante-suplementos.tsx.
+      */}
       {suplementos.length > 0 && (
-        <SecaoHome
-          titulo={t("suplementosRecentes.titulo")}
-          subtitulo={t("suplementosRecentes.subtitulo")}
-          verTodos={{ href: "/suplementos", texto: t("suplementosRecentes.verTodos") }}
-          fundo
-          respiro="justo"
-          sangra
-        >
-          <TrilhaSangrada>
-            {suplementos.map((s) => (
-              <li key={s.slug} className="w-[17rem] shrink-0 snap-start sm:w-[20rem]">
-                <SuplementoCard suplemento={s} />
-              </li>
-            ))}
-          </TrilhaSangrada>
-        </SecaoHome>
+        <EstanteSuplementos suplementos={suplementos} total={publicados.length} />
       )}
 
       {mesasAbertas.length > 0 && (
@@ -667,8 +659,8 @@ export default async function HomePage({
             O FAQ era um painel com borda e um acordeão de linhas iguais
             dentro — a forma mais genérica que existe pra isso. Virou lista
             editorial: o título fica fixo na coluna da esquerda enquanto as
-            perguntas passam, e cada pergunta é um número grande com uma
-            régua, sem caixa em volta. A caixa não estava dizendo nada.
+            perguntas passam, e cada pergunta é uma ficha que ACENDE ao
+            abrir, em vez de uma régua de 1px igual às outras seis.
           */}
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -677,6 +669,37 @@ export default async function HomePage({
                   carrega o próprio peso. */}
               <h2 className="titulo-display titulo-secao titulo-revela">{t("faq.titulo")}</h2>
               <p className="mt-4 max-w-xs text-muted-foreground">{t("faq.subtitulo")}</p>
+
+              {/*
+                A coluna fixa ficava 600px vazia enquanto as sete perguntas
+                passavam ao lado. Agora o espaço trabalha: quem chegou ao
+                fim do FAQ sem achar a própria dúvida tem, ali, a saída —
+                com a cara de quem vai responder. É o lugar mais barato da
+                página pra pôr uma conversão, porque quem lê FAQ inteiro
+                está decidindo.
+              */}
+              <div className="relative mt-8 max-w-xs overflow-hidden rounded-2xl border border-primary/25 bg-background/50 p-5">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -right-10 -top-10 size-28 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--qd-primaria)_30%,transparent),transparent_70%)]"
+                />
+                <Image
+                  src={mestreQuintao}
+                  alt=""
+                  className="relative size-11 rounded-full object-cover object-top ring-1 ring-primary/30"
+                />
+                <p className="relative mt-3 font-heading font-bold text-foreground">{t("faq.aindaDuvida")}</p>
+                <p className="relative mt-1 text-sm text-muted-foreground">{t("faq.aindaDuvidaTexto")}</p>
+                <a
+                  href={SITE_LINKS.whatsappComunidade}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                >
+                  <IconeWhatsApp className="size-4" aria-hidden />
+                  {t("faq.aindaDuvidaCta")}
+                </a>
+              </div>
             </div>
 
             <div>
@@ -687,15 +710,11 @@ export default async function HomePage({
                   mudar um pixel do desenho. */}
               {perguntasFaq.map((item, i) => (
                 // A primeira nasce aberta. Sete perguntas todas fechadas fazem o bloco
-                  // parecer decoração: nada ali promete que vale abrir, e as
-                  // respostas que mais convertem um iniciante estavam atrás do
-                  // primeiro clique que ninguém dá.
-                  <details
-                    key={item.pergunta}
-                    open={i === 0}
-                    className="group border-t border-border/60 last:border-b"
-                  >
-                  <summary className="flex cursor-pointer list-none items-start gap-4 py-5 marker:content-none">
+                // parecer decoração: nada ali promete que vale abrir, e as
+                // respostas que mais convertem um iniciante estavam atrás do
+                // primeiro clique que ninguém dá.
+                <details key={item.pergunta} open={i === 0} className="faq-ficha group">
+                  <summary className="flex cursor-pointer list-none items-start gap-3.5 px-3 py-4 marker:content-none sm:px-4">
                     {/*
                       Os números 01–07 saíram.
 
@@ -707,14 +726,23 @@ export default async function HomePage({
                       finge ser estrutura, e ainda rouba 36px da largura da
                       pergunta em telas estreitas.
 
-                      No lugar, um fio curto que acende quando a resposta abre:
-                      diz o estado, que é a única coisa que a coluna da
-                      esquerda tem pra dizer.
+                      No lugar entrou o d20 da marca: apagado quando a resposta
+                      está fechada, aceso em âmbar e girado um quinto de volta
+                      quando abre. É o mesmo gesto do dado parando numa face —
+                      o marcador diz o estado E é a assinatura do site, em vez
+                      de ser um fio neutro que poderia estar em qualquer lugar.
                     */}
-                    <span
+                    <svg
                       aria-hidden
-                      className="mt-3 h-px w-6 shrink-0 bg-border transition-[background-color,width] duration-200 ease-[--ease-suave] group-open:w-9 group-open:bg-primary"
-                    />
+                      viewBox="0 0 100 100"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="6"
+                      strokeLinejoin="round"
+                      className="faq-d20 mt-0.5"
+                    >
+                      <path d="M50 6 L88 28 V72 L50 94 L12 72 V28 Z" />
+                    </svg>
                     <span className="flex-1 font-heading text-lg font-bold leading-snug transition-colors duration-200 ease-[--ease-suave] group-hover:text-primary group-open:text-primary">
                       {item.pergunta}
                     </span>
@@ -723,7 +751,7 @@ export default async function HomePage({
                       aria-hidden
                     />
                   </summary>
-                  <p className="-mt-1 max-w-[62ch] pb-5 pl-10 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)]">
+                  <p className="-mt-1 max-w-[62ch] pb-5 pl-[3.4rem] pr-4 text-foreground/70 motion-safe:animate-[resposta-abre_240ms_var(--ease-suave)] sm:pl-[3.9rem]">
                     {item.resposta}
                   </p>
                 </details>

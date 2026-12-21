@@ -120,7 +120,8 @@
     "suplementosRecentes": {
       "titulo": "Últimos suplementos",
       "subtitulo": "Tabelas pra rolar aqui mesmo e material pra baixar — de graça.",
-      "verTodos": "Ver todos os suplementos"
+      "verTodos": "Ver todos os suplementos",
+      "todosGratis": "Todos de graça, sem cadastro."
     },
     "eventos": {
       "titulo": "Notícias",
@@ -174,7 +175,10 @@
           "pergunta": "Sou mestre. Posso publicar a minha mesa aqui?",
           "resposta": "Pode. Qualquer mestre com conta no site cria a própria mesa em /mesas/nova, online ou presencial. Ela passa por aprovação antes de aparecer na listagem, e o valor que você colocar é só informativo — o site não cobra nem intermedia pagamento das mesas dos outros mestres nesta fase."
         }
-      ]
+      ],
+      "aindaDuvida": "Ficou alguma dúvida?",
+      "aindaDuvidaTexto": "Pergunta no grupo. Quem responde sou eu.",
+      "aindaDuvidaCta": "Falar no WhatsApp"
     },
     "suplementos": {
       "titulo": "Material para a sua mesa",
@@ -204,25 +208,32 @@
         "falas": [
           {
             "de": "Mestre Quintão",
-            "texto": "Mesa nova de Fabula Ultima no ar: Herdeiros da Supernova. Falta 1 pra fechar!"
+            "texto": "Mesa nova de Fabula Ultima no ar: Herdeiros da Supernova. Falta 1 pra fechar!",
+            "hora": "21:01"
           },
           {
             "de": "Kharmans",
-            "texto": "No sábado tem one-shot no Valeu Natalina. +16, começa 19h."
+            "texto": "No sábado tem one-shot, começa 19h.",
+            "hora": "21:02"
           },
           {
             "eu": true,
-            "texto": "Nunca joguei. Posso entrar mesmo assim?"
+            "texto": "Nunca joguei. Posso entrar mesmo assim?",
+            "hora": "21:03"
           },
           {
             "de": "Mestre Quintão",
-            "texto": "Pode e deve. Sem livro, sem leitura — a gente monta tua ficha junto."
+            "texto": "Pode e deve. Sem livro, sem leitura — a gente monta tua ficha junto.",
+            "hora": "21:04"
           }
-        ]
+        ],
+        "horaStatus": "21:04",
+        "digitando": "{quem} está digitando…",
+        "digitandoCurto": "digitando",
+        "campo": "Mensagem"
       }
     },
     "trilha": {
-      "ato": "Ato II · O caminho",
       "titulo": "Do sofá à mesa em quatro casas.",
       "subtitulo": "Nenhuma delas exige que você já saiba jogar.",
       "casas": [
@@ -249,7 +260,6 @@
       ]
     },
     "reino": {
-      "ato": "Ato VI · O reino",
       "titulo": "Online de qualquer lugar. Na mesa, em cinco cidades.",
       "subtitulo": "A maioria das mesas é por chamada de vídeo — não importa onde você mora. As presenciais acontecem nestas cidades, e a lista cresce conforme aparece gente.",
       "online": {

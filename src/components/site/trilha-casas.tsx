@@ -17,6 +17,15 @@ type Casa = { selo: string; titulo: string; texto: string };
  * quatro casas mostra que o caminho é curto antes de o visitante ler uma
  * palavra.
  *
+ * POR QUE ESTA SEÇÃO É CLARA, E É A ÚNICA. O site é escuro porque a cena é
+ * uma mesa no escuro, iluminada por um abajur. Rolando, esta é a hora em que
+ * a luz acende: a página inteira vira a superfície da mesa, de papel, com o
+ * tabuleiro desenhado nela. Não é "modo claro" — é o foco do abajur ocupando
+ * a tela toda por uma seção, e é por isso que funciona uma vez só. A troca
+ * de fundo é feita com os tokens da paleta reescritos em `.secao-clara`
+ * (globals.css), então todo utilitário aqui dentro (`text-foreground`,
+ * `text-primary`, as bordas) já sai na versão clara sozinho.
+ *
  * Três coisas se movem juntas, todas penduradas na mesma variável
  * `--trilha-p` (0 a 1) que o <TrilhaPalco /> escreve: o peão anda, o
  * caminho se desenha em âmbar atrás dele, e cada casa acende quando ele
@@ -36,10 +45,16 @@ export async function TrilhaCasas() {
   const casas = t.raw("casas") as Casa[];
 
   return (
-    <Reveal className="textura-grao relative overflow-hidden border-y border-border/50 bg-superficie py-20 sm:py-28">
+    <Reveal className="secao-clara textura-grao relative overflow-hidden py-20 sm:py-28">
+      {/* O foco do abajur sobre a mesa: o centro claro, as quinas puxando
+          pro papel velho. É o que impede o fundo claro de virar um
+          retângulo branco chapado no meio do site. */}
+      <span aria-hidden className="mesa-luz pointer-events-none absolute inset-0" />
+      {/* O veio da madeira sob o papel, quase invisível. */}
+      <span aria-hidden className="mesa-veio pointer-events-none absolute inset-0" />
+
       <Container className="relative">
-        <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary/80">{t("ato")}</p>
-        <h2 className="titulo-display titulo-secao titulo-revela mt-3 max-w-xl">{t("titulo")}</h2>
+        <h2 className="titulo-display titulo-secao titulo-revela max-w-xl">{t("titulo")}</h2>
         <p className="mt-4 max-w-md text-muted-foreground">{t("subtitulo")}</p>
 
         {/*
@@ -73,7 +88,7 @@ export async function TrilhaCasas() {
             <path
               d="M90 90 C 300 90, 300 330, 480 330 S 760 70, 900 110 S 1120 290, 1110 330"
               stroke="currentColor"
-              className="text-border"
+              className="text-foreground/25"
               strokeWidth="3"
               strokeDasharray="2 14"
               strokeLinecap="round"
@@ -90,7 +105,7 @@ export async function TrilhaCasas() {
               pathLength="100"
               stroke="currentColor"
               className="trilha-rastro text-primary"
-              strokeWidth="3"
+              strokeWidth="3.5"
               strokeLinecap="round"
             />
             {/* O peão. `trilha-peao` liga o offset-path a esta mesma curva. */}
@@ -100,7 +115,7 @@ export async function TrilhaCasas() {
               <text
                 textAnchor="middle"
                 y="7"
-                className="fill-primary-foreground font-heading"
+                className="fill-[var(--qd-fundo)] font-heading"
                 fontSize="20"
                 fontWeight="800"
               >

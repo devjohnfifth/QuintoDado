@@ -34,7 +34,7 @@ export function BrilhoCursor({ cor = "var(--qd-primaria)" }: { cor?: string }) {
 
     // `passive`: são 12 destes numa home, um por card. Sem a dica, o
     // navegador precisa esperar cada handler pra saber se ele vai chamar
-    // `preventDefault`. `trilha-sangrada` e `dado-que-segue` lembraram; este não.
+    // `preventDefault`. `estante-suplementos` e `dado-que-segue` lembraram; este não.
     pai.addEventListener("pointermove", mover, { passive: true });
     return () => pai.removeEventListener("pointermove", mover);
   }, []);
